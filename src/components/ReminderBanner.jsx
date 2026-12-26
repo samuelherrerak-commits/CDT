@@ -28,7 +28,7 @@ export default function ReminderBanner({ permission, onEnable }) {
     content = (
       <>
         <Bell className="mt-0.5 size-4 shrink-0" />
-        <p className="flex-1 text-sm">Activa los avisos: anuncios del profesor y recordatorios de tus ejercicios.</p>
+        <p className="flex-1 text-sm">Recibe un aviso cada 30 min para registrar.</p>
         <button onClick={onEnable} className="btn-press rounded-full bg-brand-deep px-3.5 py-2 text-xs font-medium text-white">Activar</button>
       </>
     )

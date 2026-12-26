@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BookOpen, Download, House, LayoutGrid, LogOut, Megaphone, Users } from 'lucide-react'
+import { Download, LayoutGrid, LogOut, UserRound, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { api } from '../../lib/api'
 import { addDays, toISO, weekStart } from '../../lib/dates'
 import { bloquesEsperados } from '../../lib/resultados'
 import AlumnoDetalle from './AlumnoDetalle'
-import Anuncios from './Anuncios'
-import EjerciciosAdmin from './EjerciciosAdmin'
 import Alumnos from './Alumnos'
 import Exportar from './Exportar'
 import Resumen from './Resumen'
@@ -16,15 +14,13 @@ import { estadoDe } from './util'
 
 const ease = [0.23, 1, 0.32, 1]
 const SECCIONES = [
-  { id: 'resumen', label: 'Resumen', icon: LayoutGrid, titulo: 'Resumen del grupo', nota: 'La contabilidad de tu tiempo' },
-  { id: 'alumnos', label: 'Alumnos', icon: Users, titulo: 'Alumnos', nota: 'La contabilidad de tu tiempo' },
-  { id: 'anuncios', label: 'Anuncios', icon: Megaphone, titulo: 'Anuncios' },
-  { id: 'ejercicios', label: 'Ejercicios', icon: BookOpen, titulo: 'Ejercicios del centro' },
-  { id: 'exportar', label: 'Exportar', icon: Download, titulo: 'Exportar datos', nota: 'La contabilidad de tu tiempo' },
+  { id: 'resumen', label: 'Resumen', icon: LayoutGrid, titulo: 'Resumen del grupo' },
+  { id: 'alumnos', label: 'Alumnos', icon: Users, titulo: 'Alumnos' },
+  { id: 'exportar', label: 'Exportar', icon: Download, titulo: 'Exportar datos' },
 ]
 
 /** Panel del profesor: menú lateral en escritorio, pestañas arriba en pantallas chicas. */
-export default function Admin({ session, onLogout, onSalir }) {
+export default function Admin({ session, onLogout, onMiRegistro }) {
   const hoy = toISO(new Date())
   const [dia, setDia] = useState(hoy)
   const [seccion, setSeccion] = useState('resumen')
@@ -36,7 +32,6 @@ export default function Admin({ session, onLogout, onSalir }) {
   const domingo = addDays(lunes, 6)
 
   const cargar = useCallback(async () => {
-    if (seccion === 'anuncios' || seccion === 'ejercicios') { setCargando(false); return }
     setCargando(true)
     try {
       const r = await api('admin_resumen', { desde: lunes, hasta: domingo, hoy })
@@ -46,7 +41,7 @@ export default function Admin({ session, onLogout, onSalir }) {
     } finally {
       setCargando(false)
     }
-  }, [lunes, domingo, hoy, onLogout, seccion])
+  }, [lunes, domingo, hoy, onLogout])
   useEffect(() => { cargar() }, [cargar])
 
   const esperados = bloquesEsperados(dia)
@@ -57,7 +52,7 @@ export default function Admin({ session, onLogout, onSalir }) {
 
   const abrir = (a) => { setSel(a); setSeccion('alumnos') }
   const actual = SECCIONES.find((s) => s.id === seccion)
-  const usaSemana = !sel && (seccion === 'resumen' || seccion === 'alumnos')
+  const usaSemana = !sel && seccion !== 'exportar'
 
   const irA = (id) => { setSel(null); setSeccion(id) }
 
@@ -68,7 +63,7 @@ export default function Admin({ session, onLogout, onSalir }) {
           <div className="flex items-center justify-between lg:block">
             <img src="/logo-mth.png" alt="MTH · Medición y Talento Humano" width="150" height="83" className="-ml-1.5 h-[60px] w-auto lg:h-[84px]" />
             <div className="flex items-center gap-1 lg:hidden">
-              <button onClick={onSalir} className="btn-press rounded-full px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-200">Centro</button>
+              <button onClick={onMiRegistro} className="btn-press rounded-full px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-200">Mi registro</button>
               <button aria-label="Cerrar sesión" title="Cerrar sesión" onClick={onLogout} className="btn-press grid size-9 place-items-center rounded-full text-zinc-500 hover:bg-zinc-200"><LogOut className="size-4" /></button>
             </div>
           </div>
@@ -88,7 +83,7 @@ export default function Admin({ session, onLogout, onSalir }) {
 
           <div className="mt-auto hidden lg:block">
             <p className="truncate text-xs text-zinc-500">{session.email}</p>
-            <button onClick={onSalir} className="btn-press mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] text-zinc-600 hover:bg-zinc-200"><House className="size-[18px]" aria-hidden />Volver al centro</button>
+            <button onClick={onMiRegistro} className="btn-press mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] text-zinc-600 hover:bg-zinc-200"><UserRound className="size-[18px]" aria-hidden />Mi registro</button>
             <button onClick={onLogout} className="btn-press flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] text-zinc-600 hover:bg-zinc-200"><LogOut className="size-[18px]" aria-hidden />Cerrar sesión</button>
           </div>
         </div>
@@ -98,10 +93,7 @@ export default function Admin({ session, onLogout, onSalir }) {
         <div className="mx-auto max-w-6xl">
           {!sel && (
             <header className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h1 className="text-3xl font-medium sm:text-4xl">{actual.titulo}</h1>
-                {actual.nota && <p className="mt-1 text-sm text-zinc-500">Ejercicio: {actual.nota}</p>}
-              </div>
+              <h1 className="text-3xl font-medium sm:text-4xl">{actual.titulo}</h1>
               {usaSemana && <SemanaNav lunes={lunes} esActual={weekStart(hoy) === lunes} onChange={setDia} />}
             </header>
           )}
@@ -112,10 +104,6 @@ export default function Admin({ session, onLogout, onSalir }) {
                 <AlumnoDetalle alumno={alumnos.find((a) => a.email === sel.email) ?? sel} dia0={dia} onBack={() => { setSel(null); cargar() }} />
               ) : seccion === 'exportar' ? (
                 <Exportar lunes={lunes} domingo={domingo} />
-              ) : seccion === 'anuncios' ? (
-                <Anuncios />
-              ) : seccion === 'ejercicios' ? (
-                <EjerciciosAdmin />
               ) : !datos ? (
                 <p className="text-sm text-zinc-500">{cargando ? 'Cargando…' : 'No se pudieron cargar los datos.'}</p>
               ) : (

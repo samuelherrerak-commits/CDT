@@ -42,8 +42,6 @@ function setup() {
   registros.setFrozenRows(1);
 
   hojaSueno_();
-  hojaEjercicios_();
-  hojaAnuncios_();
 
   if (!props.getProperty('TOKEN_SECRET')) props.setProperty('TOKEN_SECRET', Utilities.getUuid() + Utilities.getUuid());
   // Migración: los correos que estaban en la propiedad ADMIN_EMAILS pasan a la columna Rol y la propiedad se elimina.
@@ -59,7 +57,7 @@ function setup() {
 }
 
 function doGet() {
-  return json_({ ok: true, servicio: 'Centro MTH' });
+  return json_({ ok: true, servicio: 'La Contabilidad de tu Tiempo' });
 }
 
 function doPost(e) {
@@ -75,11 +73,6 @@ function doPost(e) {
       case 'admin_alumno':   return json_(adminAlumno_(data));
       case 'admin_reset':    return json_(adminReset_(data));
       case 'admin_exportar': return json_(adminExportar_(data));
-      case 'hub':                 return json_(hub_(data));
-      case 'admin_anuncios':      return json_(adminAnuncios_(data));
-      case 'admin_anuncio':       return json_(adminAnuncioCrear_(data));
-      case 'admin_ejercicios':    return json_(adminEjercicios_(data));
-      case 'admin_ejercicio':     return json_(adminEjercicioGuardar_(data));
       case 'guardar':    return json_(guardar_(data));
       case 'eliminar':   return json_(eliminar_(data));
       case 'registros':  return json_(listar_(data));

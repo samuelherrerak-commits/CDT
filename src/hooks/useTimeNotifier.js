@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { currentSlot } from '../lib/slots'
 import { toMin } from '../lib/sueno'
-import { pedirPermisoPush, pushActivo } from '../lib/onesignal'
 
 const supported = () => typeof window !== 'undefined' && 'Notification' in window
 
@@ -26,7 +25,7 @@ export function useTimeNotifier({ enabled, needsReminder, onOpen, onWake, perfil
 
   const requestPermission = useCallback(async () => {
     if (!supported()) return toast('Tu navegador no soporta notificaciones')
-    const result = await pedirPermisoPush()
+    const result = await Notification.requestPermission()
     setPermission(result)
     if (result === 'granted') toast.success('Recordatorios activados')
   }, [])
@@ -38,7 +37,7 @@ export function useTimeNotifier({ enabled, needsReminder, onOpen, onWake, perfil
   useEffect(() => {
     if (!enabled) return
     const notify = (title, body, tag, kind) => {
-      if (pushActivo() || !supported() || Notification.permission !== 'granted') return // con push activo, avisa el servidor
+      if (!supported() || Notification.permission !== 'granted') return
       const opts = { body, tag, data: { kind } }
       navigator.serviceWorker?.ready
         .then((reg) => reg.showNotification(title, opts))
@@ -86,7 +85,7 @@ export function useTimeNotifier({ enabled, needsReminder, onOpen, onWake, perfil
         action: { label: 'Registrar', onClick: () => openRef.current?.(prev?.id) },
         duration: 15000,
       })
-      if (!pushActivo() && supported() && Notification.permission === 'granted') {
+      if (supported() && Notification.permission === 'granted') {
         const opts = { body: prev ? `¿Qué hiciste de ${prev.label}?` : '¿Qué hiciste en esta última media hora?', tag: 'ct-recordatorio' }
         navigator.serviceWorker?.ready
           .then((reg) => reg.showNotification('La Contabilidad de tu Tiempo', opts))
