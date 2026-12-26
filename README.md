@@ -43,6 +43,9 @@ Con el repo en GitHub: **New → Blueprint** (usa `render.yaml`) o **New → Sta
 - Environment: `VITE_API_URL` = URL `/exec`, `VITE_ONESIGNAL_APP_ID` = App ID de OneSignal
 - Redirects/Rewrites: `/*` → `/index.html` (rewrite)
 
+## Probar el backend sin Google
+`node apps-script/prueba-backend.js` ejecuta `Code.gs` y `Centro.gs` contra una hoja simulada (roles, anuncios, ejercicios, envío a OneSignal y recordatorios).
+
 ## Agregar un ejercicio nuevo
 - **Si vive en otro sitio:** en el panel → Ejercicios → *Nuevo ejercicio*, con su enlace externo. Aparece como acceso directo en el inicio.
 - **Si va dentro de la app:** crea su pantalla en `src/ejercicios/<id>/`, regístrala en `src/ejercicios/index.js` con el mismo `<id>` y publícalo desde el panel (con aviso a los alumnos si quieres).
