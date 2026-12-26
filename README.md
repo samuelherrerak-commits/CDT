@@ -1,28 +1,51 @@
-# La Contabilidad de tu Tiempo
+# Centro MTH
 
-Portal estático (React + Vite + Tailwind + Framer Motion) para registrar el día en bloques de 30 min que cubren las 24 horas (48 bloques) y ver el **estado de resultados** semanal. Backend: Google Apps Script sobre una hoja de cálculo.
+Sitio estático (React + Vite + Tailwind + Framer Motion) donde viven todos los ejercicios del curso de Medición y Talento Humano. Cada persona entra con una sola cuenta y ve sus ejercicios, los avisos del profesor y su progreso. Backend: Google Apps Script sobre una hoja de cálculo. Notificaciones: OneSignal.
+
+Ejercicios hoy: **La contabilidad de tu tiempo** (`src/ejercicios/contabilidad`).
 
 ## 1. Backend (Google Sheets + Apps Script)
 1. Crea una hoja de cálculo nueva → **Extensiones → Apps Script**.
-2. Pega el contenido de `apps-script/Code.gs`.
-3. Ejecuta la función `setup` (autoriza los permisos). Crea las pestañas `Usuarios`, `Registros` y `Sueno` y genera el secreto de sesión. Si actualizas desde una versión anterior, vuelve a ejecutarla y publica una **nueva versión** de la implementación.
-4. **Configuración del proyecto → Propiedades de la secuencia de comandos**: cambia `CODIGO_ACCESO` por el código que tu jefa dará a sus alumnos.
+2. Crea **dos archivos** con el contenido de `apps-script/Code.gs` y `apps-script/Centro.gs` (el segundo, con el botón **+ → Secuencia de comandos**).
+3. Ejecuta la función `setup` (autoriza los permisos). Crea las pestañas `Usuarios`, `Registros`, `Sueno`, `Ejercicios` y `Anuncios`. Si actualizas desde una versión anterior, vuelve a ejecutarla (no borra datos).
+4. **Configuración del proyecto → Propiedades de la secuencia de comandos**: cambia `CODIGO_ACCESO` por el código que el profesor dará a los alumnos.
 5. **Implementar → Nueva implementación → Aplicación web**: ejecutar como *Yo*, acceso *Cualquier persona*. Copia la URL que termina en `/exec`.
-   > Cada cambio en `Code.gs` requiere **Implementar → Administrar implementaciones → Editar → Nueva versión**.
+   > Cada cambio en los archivos requiere **Implementar → Administrar implementaciones → Editar → Nueva versión**.
 
-## 2. Frontend en local
+## 2. Notificaciones con OneSignal
+1. En OneSignal: **New App** → nombre "MTH" → plataforma **Web** → *Typical Site*. En *Site URL* pon la dirección del sitio en Render (https). Deja el *Service Worker* en sus valores por defecto: la app ya carga el suyo.
+2. **Settings → Keys & IDs**: copia el **App ID** y la **REST API Key**.
+3. **Render → Environment**: agrega `VITE_ONESIGNAL_APP_ID` = el App ID, y vuelve a desplegar.
+4. **Apps Script → Propiedades de la secuencia de comandos**, agrega:
+   - `ONESIGNAL_APP_ID`: el App ID.
+   - `ONESIGNAL_API_KEY`: la REST API Key. **Es secreta**: solo va aquí, nunca en Render ni en GitHub.
+   - `SITIO_URL`: la dirección del sitio (para que cada aviso abra la pantalla correcta).
+   - `TIMEZONE` (opcional): zona horaria del curso, p. ej. `America/Caracas`.
+5. Ejecuta **una vez** la función `instalarRecordatorios` (crea el disparador que revisa cada 30 min y manda los recordatorios aunque la app esté cerrada).
+6. Cada persona toca **Activar** en el aviso del inicio. En iPhone la app debe estar instalada en la pantalla de inicio (iOS 16.4 o superior).
+
+Qué se envía:
+- **Anuncios del profesor** (panel → Anuncios): al grupo completo o solo a alumnos.
+- **Ejercicio nuevo** (panel → Ejercicios): al publicar uno, con la casilla de avisar.
+- **Recordatorios de La contabilidad de tu tiempo** (automáticos): "¿qué hiciste de 9:30 a 10:00?" a quien no lo registró y está despierto según su horario habitual, "buenos días" a la hora de despertar y aviso de acostarse. Sin OneSignal siguen funcionando los avisos locales, pero solo con la app abierta.
+
+## 3. Frontend en local
 ```bash
-cp .env.example .env     # pega tu URL /exec en VITE_API_URL
+cp .env.example .env     # VITE_API_URL (URL /exec) y VITE_ONESIGNAL_APP_ID
 npm install
 npm run dev
 ```
 
-## 3. Despliegue en Render (Static Site)
+## 4. Despliegue en Render (Static Site)
 Con el repo en GitHub: **New → Blueprint** (usa `render.yaml`) o **New → Static Site** con:
 - Build Command: `npm ci && npm run build`
 - Publish Directory: `dist`
-- Environment: `VITE_API_URL` = URL `/exec`
+- Environment: `VITE_API_URL` = URL `/exec`, `VITE_ONESIGNAL_APP_ID` = App ID de OneSignal
 - Redirects/Rewrites: `/*` → `/index.html` (rewrite)
+
+## Agregar un ejercicio nuevo
+- **Si vive en otro sitio:** en el panel → Ejercicios → *Nuevo ejercicio*, con su enlace externo. Aparece como acceso directo en el inicio.
+- **Si va dentro de la app:** crea su pantalla en `src/ejercicios/<id>/`, regístrala en `src/ejercicios/index.js` con el mismo `<id>` y publícalo desde el panel (con aviso a los alumnos si quieres).
 
 ## Sueño y días de 24 h
 - Al crear la cuenta se pide el horario habitual de sueño (se edita con el ícono de luna). Con él se avisa cuando toca acostarse y despertar.

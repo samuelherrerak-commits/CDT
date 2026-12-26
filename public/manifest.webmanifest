@@ -1,8 +1,8 @@
 {
-  "name": "La Contabilidad de tu Tiempo · MTH",
-  "short_name": "Mi Tiempo",
-  "description": "Ejercicio de Medición y Talento Humano",
-  "start_url": "/?registrar=1",
+  "name": "Centro MTH",
+  "short_name": "MTH",
+  "description": "Ejercicios, avisos y progreso del curso · Medición y Talento Humano",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#F6F1E8",
   "theme_color": "#F6F1E8",

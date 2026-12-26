@@ -40,10 +40,10 @@ export default function Login({ onLogin }) {
       <motion.img {...rise(0)} src="/logo-mth.png" alt="MTH · Medición y Talento Humano" width="191" height="106" className="-ml-2 h-[88px] w-auto self-start" />
 
       <motion.h1 {...rise(1)} className="mt-8 text-[2.5rem] font-medium leading-[1.05] text-balance">
-        La contabilidad de tu tiempo
+        Centro MTH
       </motion.h1>
       <motion.p {...rise(2)} className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-zinc-500 text-pretty">
-        Anota cada media hora de tu día. Al cerrar la semana verás en qué invertiste tu recurso más escaso.
+        Tus ejercicios del curso, los avisos del profesor y tu progreso, en un solo lugar.
       </motion.p>
 
       <motion.form {...rise(3)} onSubmit={submit} className="mt-9 space-y-3">

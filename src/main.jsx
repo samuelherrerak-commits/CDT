@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { MotionConfig } from 'framer-motion'
 import './index.css'
 import App from './App'
+import { iniciarPush } from './lib/onesignal'
+
+iniciarPush()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

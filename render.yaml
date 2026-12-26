@@ -7,6 +7,8 @@ services:
     envVars:
       - key: VITE_API_URL
         value: https://script.google.com/macros/s/AKfycbxIvmuarFpP8IAjxRzP6AvR_keKmY92WLH62CY-wE41EV9Tn39ZIRY4CNc2JnmhzvzC5A/exec
+      - key: VITE_ONESIGNAL_APP_ID
+        sync: false # ID de la app de OneSignal (no es secreto); se pega en el panel de Render
     routes:
       - type: rewrite
         source: /*
