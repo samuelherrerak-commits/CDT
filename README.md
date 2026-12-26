@@ -44,7 +44,7 @@ Con el repo en GitHub: **New → Blueprint** (usa `render.yaml`) o **New → Sta
 - Redirects/Rewrites: `/*` → `/index.html` (rewrite)
 
 ## Probar el backend sin Google
-`node apps-script/prueba-backend.js` ejecuta `Code.gs` y `Centro.gs` contra una hoja simulada (roles, anuncios, ejercicios, envío a OneSignal y recordatorios).
+`node apps-script/prueba-backend.cjs` ejecuta `Code.gs` y `Centro.gs` contra una hoja simulada (roles, anuncios, ejercicios, envío a OneSignal y recordatorios).
 
 ## Agregar un ejercicio nuevo
 - **Si vive en otro sitio:** en el panel → Ejercicios → *Nuevo ejercicio*, con su enlace externo. Aparece como acceso directo en el inicio.

@@ -1,4 +1,4 @@
-// Prueba del backend con una hoja simulada (sin tocar Google). Desde la raíz del repo: node apps-script/prueba-backend.js
+// Prueba del backend con una hoja simulada (sin tocar Google). Desde la raíz del repo: node apps-script/prueba-backend.cjs
 const fs = require('fs'), vm = require('vm'), crypto = require('crypto')
 const sheets = {}
 const mkSheet = (name) => { const rows = []; return { name, rows,
