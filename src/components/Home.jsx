@@ -10,6 +10,14 @@ import { NOMBRE } from '../marca'
 const ease = [0.23, 1, 0.32, 1]
 const META_DIAS = 14
 
+/** Explica la causa real: un backend sin Centro.gs responde "Acción no válida", y eso no es un problema de conexión. */
+function mensajeError(m) {
+  if (/Acción no válida/.test(m)) return 'El servidor todavía no tiene el código del Centro. Falta pegar Centro.gs en Apps Script y publicar una nueva versión de la implementación (o la dirección VITE_API_URL apunta a un backend antiguo).'
+  if (/Falta configurar/.test(m)) return 'Falta configurar VITE_API_URL en Render.'
+  if (/conexión/.test(m)) return 'No se pudo conectar con el servidor. Revisa tu conexión.'
+  return `No se pudo cargar: ${m}`
+}
+
 function hace(iso) {
   const d = new Date(iso)
   if (Number.isNaN(+d)) return ''
@@ -24,16 +32,16 @@ function hace(iso) {
 export default function Home({ session, onAdmin, onLogout }) {
   const llave = `mth:hub:${session.email}`
   const [datos, setDatos] = useState(() => readLocal(llave, null))
-  const [error, setError] = useState(false)
+  const [error, setError] = useState('')
 
   const cargar = useCallback(async () => {
     try {
       const r = await api('hub')
       const d = { ejercicios: r.ejercicios, anuncios: r.anuncios }
-      setDatos(d); setError(false); writeLocal(llave, d)
+      setDatos(d); setError(''); writeLocal(llave, d)
       if (r.admin !== undefined) onAdmin(r.admin)
     } catch (e) {
-      if (e.auth) { toast.error('Tu sesión expiró, entra de nuevo'); onLogout() } else setError(true)
+      if (e.auth) { toast.error('Tu sesión expiró, entra de nuevo'); onLogout() } else setError(e.message || 'Error desconocido')
     }
   }, [llave, onAdmin, onLogout])
   useEffect(() => { cargar() }, [cargar])
@@ -51,7 +59,7 @@ export default function Home({ session, onAdmin, onLogout }) {
       <div className="mt-10 grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <section aria-labelledby="ej">
           <h2 id="ej" className="text-2xl font-medium">Ejercicios</h2>
-          {!datos && <p className="mt-4 text-sm text-zinc-500">{error ? 'No se pudo cargar. Revisa tu conexión.' : 'Cargando…'}</p>}
+          {!datos && <p className="mt-4 max-w-prose text-sm leading-relaxed text-zinc-500">{error ? mensajeError(error) : 'Cargando…'}</p>}
           {datos && datos.ejercicios.length === 0 && <p className="mt-4 text-sm text-zinc-500">Todavía no hay ejercicios publicados.</p>}
           <ul className="mt-3 divide-y divide-zinc-300 border-y border-zinc-300">
             {datos?.ejercicios.map((e, i) => {
