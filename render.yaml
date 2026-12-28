@@ -1,22 +1,45 @@
-services:
-  - type: web
-    name: contabilidad-tiempo
-    runtime: static
-    buildCommand: npm ci && npm run build
-    staticPublishPath: dist
-    envVars:
-      - key: VITE_API_URL
-        value: https://script.google.com/macros/s/AKfycbxIvmuarFpP8IAjxRzP6AvR_keKmY92WLH62CY-wE41EV9Tn39ZIRY4CNc2JnmhzvzC5A/exec
-      - key: VITE_ONESIGNAL_APP_ID
-        sync: false # ID de la app de OneSignal (no es secreto); se pega en el panel de Render
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    headers:
-      - path: /sw.js
-        name: Cache-Control
-        value: no-cache
-      - path: /*
-        name: X-Content-Type-Options
-        value: nosniff
+# Blueprint del Centro MTH en un proyecto de Render APARTE del sitio actual de la contabilidad.
+# Render → New → Blueprint → este repositorio, rama claude/centro-mth (ruta del Blueprint: render.yaml).
+#
+# Crea el proyecto "Centro MTH" con un entorno "pruebas" y un sitio estático dentro.
+# No toca el servicio que ya está en producción: es un servicio nuevo, con su propia dirección.
+projects:
+  - name: Centro MTH
+    environments:
+      - name: pruebas
+        services:
+          - type: web
+            name: centro-mth
+            runtime: static
+            buildCommand: npm ci && npm run build
+            staticPublishPath: dist
+            # No reconstruir cuando solo cambian el backend (Apps Script), el video o los textos del README.
+            buildFilter:
+              ignoredPaths:
+                - apps-script/**
+                - video/**
+                - README.md
+            envVars:
+              # URL /exec de la implementación de Apps Script que usará ESTE sitio. Para pruebas, la de una
+              # copia de la hoja (no la de producción). Render la pide al crear el Blueprint.
+              - key: VITE_API_URL
+                sync: false
+              # ID de la app de OneSignal (Settings → Keys & IDs). No es secreto. Puede quedar vacío al
+              # principio: sin él la app funciona, solo sin notificaciones push.
+              - key: VITE_ONESIGNAL_APP_ID
+                sync: false
+            routes:
+              # App de una sola página: /e/contabilidad, /admin, etc. se resuelven en el navegador.
+              - type: rewrite
+                source: /*
+                destination: /index.html
+            headers:
+              - path: /sw.js # el service worker nunca debe quedar en caché, o los cambios no llegan
+                name: Cache-Control
+                value: no-cache
+              - path: /*
+                name: X-Content-Type-Options
+                value: nosniff
+              - path: /*
+                name: Referrer-Policy
+                value: strict-origin-when-cross-origin

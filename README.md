@@ -36,12 +36,31 @@ npm install
 npm run dev
 ```
 
-## 4. Despliegue en Render (Static Site)
-Con el repo en GitHub: **New → Blueprint** (usa `render.yaml`) o **New → Static Site** con:
-- Build Command: `npm ci && npm run build`
-- Publish Directory: `dist`
-- Environment: `VITE_API_URL` = URL `/exec`, `VITE_ONESIGNAL_APP_ID` = App ID de OneSignal
-- Redirects/Rewrites: `/*` → `/index.html` (rewrite)
+## 4. Despliegue en Render: proyecto alternativo "Centro MTH"
+El `render.yaml` de esta rama es un Blueprint que crea un **proyecto nuevo** en Render ("Centro MTH", entorno "pruebas") con un sitio estático `centro-mth`. Es un servicio aparte: no toca el sitio de la contabilidad que ya está en producción.
+
+**Antes: un backend de pruebas.** El Centro usa acciones nuevas (`hub`, anuncios, ejercicios) que el Apps Script de producción todavía no tiene. No lo apuntes a producción: haz una copia.
+1. En Google Sheets: **Archivo → Hacer una copia** de la hoja de producción (la copia incluye su Apps Script).
+2. En la copia, abre **Extensiones → Apps Script** y reemplaza el contenido por `Code.gs` y agrega `Centro.gs` (archivos de la carpeta `apps-script/` de esta rama).
+3. Ejecuta `setup`, pon `CODIGO_ACCESO` en las propiedades y **Implementar → Nueva implementación → Aplicación web** (*Yo* / *Cualquier persona*). Copia la URL `/exec`.
+
+**Crear el Blueprint:**
+1. Render → **New → Blueprint** → elige este repositorio → rama **`claude/centro-mth`** (ruta del Blueprint: `render.yaml`).
+2. Render pide los valores de `VITE_API_URL` (la URL `/exec` de la **copia**) y `VITE_ONESIGNAL_APP_ID` (puede ir vacío hasta tener la app de OneSignal). → **Apply**.
+3. Al terminar el primer despliegue, abre la dirección que Render asigna (`https://centro-mth….onrender.com`).
+
+> Si Render no pide las variables (o las deja vacías): servicio `centro-mth` → **Environment** → agrégalas a mano → **Save, rebuild and deploy**. Funciona igual.
+
+**Con la dirección ya conocida:**
+- En Apps Script (copia) agrega `SITIO_URL` = esa dirección.
+- En OneSignal, usa esa misma dirección como *Site URL* de la app (sección 2).
+- Ejecuta `instalarRecordatorios` una vez.
+
+**Notas**
+- Se reconstruye solo al hacer push a `claude/centro-mth`; los cambios que solo tocan `apps-script/`, `video/` o el README no lo disparan (acuérdate de que el backend se publica a mano en Apps Script).
+- La versión de Node está fijada en `.node-version` (22.22.0): sin eso Render usaría su versión más reciente.
+- El service worker (`/sw.js`) se sirve sin caché; sin eso los cambios tardan en llegar a los teléfonos.
+- **Pasar a producción más adelante:** cuando todo esté probado, se integra la rama, se apunta `VITE_API_URL` al Apps Script de producción (con `Centro.gs` ya agregado y publicado) y se mueve o reemplaza el servicio actual. Pídelo cuando llegue el momento.
 
 ## Probar el backend sin Google
 `node apps-script/prueba-backend.cjs` ejecuta `Code.gs` y `Centro.gs` contra una hoja simulada (roles, anuncios, ejercicios, envío a OneSignal y recordatorios).
