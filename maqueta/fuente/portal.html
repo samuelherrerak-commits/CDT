@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Maqueta · Portal MTH</title>
+<style>
+@font-face { font-family: 'Jost'; src: url(data:font/woff2;base64,__JOST__) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Inter'; src: url(data:font/woff2;base64,__INTER__) format('woff2'); font-weight: 100 900; }
+:root { --paper:#F6F1E8; --card:#FBF8F2; --soft:#EFE8DB; --line:#E0D7C6; --ink:#1A1A1A; --ink2:#4D4D4D; --muted:#6B645A; --brand:#E8471F; --deep:#C5360F; --tint:#F6E2D7; --ochre:#D9A441; --teal:#3F7F86; --dusk:#5F6B8A; --ease:cubic-bezier(.23,1,.32,1); }
+* { box-sizing: border-box; margin: 0; }
+html { color-scheme: light; }
+body { font-family: 'Inter', system-ui, sans-serif; background: #E4DCCB; color: var(--ink); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+input, textarea, select { font: inherit; color: inherit; }
+h1, h2, h3, .jost { font-family: 'Jost', sans-serif; font-weight: 500; letter-spacing: -.015em; }
+.tnum { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+::selection { background: var(--tint); }
+.press { transition: transform 160ms var(--ease), background-color 160ms, opacity 160ms; }
+.press:active { transform: scale(.97); }
+svg.i { width: 1em; height: 1em; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---- barra de la maqueta (no es parte del portal) ---- */
+.barra { position: sticky; top: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 10px 20px; background: #1A1A1A; color: #F6F1E8; font-size: 13px; }
+.barra b { font-family: 'Jost'; font-weight: 500; font-size: 15px; letter-spacing: 0; margin-right: 4px; }
+.barra .grupo { display: flex; align-items: center; gap: 6px; }
+.barra .grupo > span { opacity: .6; margin-right: 2px; }
+.seg { display: inline-flex; background: #34302B; border-radius: 999px; padding: 3px; }
+.seg button { padding: 5px 13px; border-radius: 999px; color: #CFC7B8; font-size: 13px; }
+.seg button[aria-pressed=true] { background: #F6F1E8; color: #1A1A1A; }
+.barra select { background: #34302B; color: #F6F1E8; border: 0; border-radius: 999px; padding: 6px 12px; font-size: 13px; }
+.barra .nota { margin-left: auto; color: #D9A441; }
+
+/* ---- dispositivo ---- */
+.escenario { display: flex; justify-content: center; padding: 26px 16px 60px; }
+.disp { width: 100%; transition: max-width 350ms var(--ease); }
+.disp.pc { max-width: 1240px; }
+.disp.tel { max-width: 410px; }
+.marco { background: var(--paper); border-radius: 14px; box-shadow: 0 30px 70px rgba(26,26,26,.18), 0 0 0 1px rgba(26,26,26,.1); overflow: hidden; }
+.disp.tel .marco { border-radius: 46px; border: 10px solid #14120F; box-shadow: 0 30px 70px rgba(26,26,26,.25); }
+.url { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #D9D0BF; font-size: 12.5px; color: #4D4D4D; }
+.url i { display: flex; gap: 6px; } .url i s { width: 10px; height: 10px; border-radius: 50%; background: #B7AFA3; display: block; }
+.url span { flex: 1; text-align: center; background: #EFE8DB; border-radius: 999px; padding: 4px 12px; max-width: 520px; margin: 0 auto; }
+.disp.tel .url { display: none; }
+.pantalla { container-type: inline-size; container-name: p; }
+.disp.tel .pantalla { height: min(780px, calc(100dvh - 130px)); overflow-y: auto; scrollbar-width: thin; }
+
+/* ---- portal: estructura ---- */
+.portal { min-height: 640px; position: relative; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px 0; }
+.top img { height: 54px; margin-left: -6px; }
+.nav { display: none; gap: 4px; }
+.nav button, .ghost { padding: 8px 14px; border-radius: 999px; color: var(--ink2); font-size: 14.5px; }
+.nav button[aria-current=page] { background: var(--card); color: var(--ink); font-weight: 500; box-shadow: 0 0 0 1px rgba(26,26,26,.08); }
+.yo { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--tint); color: var(--deep); display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+.pagina { padding: 22px 18px 110px; animation: entra 320ms var(--ease); }
+@keyframes entra { from { opacity: 0; transform: translateY(8px); } }
+.tabbar { position: sticky; bottom: 0; display: flex; justify-content: space-around; background: rgba(246,241,232,.96); border-top: 1px solid var(--line); padding: 8px 6px 14px; }
+.tabbar button { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11.5px; color: var(--muted); padding: 4px 18px; border-radius: 12px; }
+.tabbar button svg { font-size: 22px; }
+.tabbar button[aria-current=page] { color: var(--deep); font-weight: 600; }
+
+/* teléfono: el profesor usa pestañas arriba */
+.pestanas { display: flex; gap: 4px; overflow-x: auto; padding: 8px 14px 0; scrollbar-width: none; }
+.pestanas button { padding: 8px 14px; border-radius: 999px; font-size: 14px; color: var(--ink2); white-space: nowrap; }
+.pestanas button[aria-current=page] { background: var(--card); color: var(--ink); font-weight: 500; box-shadow: 0 0 0 1px rgba(26,26,26,.08); }
+.lateral { display: none; }
+
+/* ---- tipografía y piezas ---- */
+.h1 { font-size: 34px; line-height: 1.06; }
+.h2 { font-size: 24px; line-height: 1.1; }
+.h3 { font-size: 19px; }
+.sub { color: var(--muted); font-size: 14.5px; margin-top: 4px; }
+.cap::first-letter { text-transform: uppercase; }
+.p { color: var(--ink2); line-height: 1.6; font-size: 15.5px; text-wrap: pretty; }
+.sec { margin-top: 34px; }
+.sec > h2 { margin-bottom: 10px; }
+.lista { border-top: 1px solid var(--line); }
+.fila { display: flex; align-items: center; gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
+.fila .cuerpo { flex: 1; min-width: 0; }
+.fila .t { font-weight: 500; }
+.fila .s { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+a.fila:hover .t, button.fila:hover .t { color: var(--deep); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 22px; border-radius: 14px; background: var(--deep); color: #fff; font-weight: 500; font-size: 15.5px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.sec2 { background: transparent; color: var(--ink); box-shadow: 0 0 0 1px rgba(26,26,26,.18); }
+.btn.sm { padding: 9px 15px; font-size: 14px; border-radius: 11px; }
+.chip { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--soft); color: var(--ink2); font-size: 12px; font-weight: 500; }
+.chip.b { background: var(--tint); color: var(--deep); }
+.chip.t { background: #DCEBEC; color: #2B5E64; }
+.barra-p { height: 5px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+.barra-p > i { display: block; height: 100%; border-radius: 99px; background: var(--brand); transition: width 600ms var(--ease); }
+.atras { display: inline-flex; align-items: center; gap: 6px; color: var(--ink2); font-size: 14px; padding: 6px 10px 6px 4px; margin-left: -4px; border-radius: 999px; }
+.atras:hover { background: var(--soft); }
+.libro { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.libro:first-child { border-top: 1px solid var(--ink); }
+.libro dt { color: var(--ink2); } .libro dd { font-weight: 500; font-size: 18px; font-family: 'Jost'; }
+.libro.total { border-bottom: 5px double var(--ink); }
+
+/* hoy destacado */
+.hoy { padding: 22px 0 6px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); }
+.hoy .h2 { font-size: 28px; margin-top: 6px; }
+
+/* mapa de días */
+.mapa { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; }
+.dia { aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; font-size: 13px; font-weight: 500; position: relative; transition: transform 160ms var(--ease); }
+.dia:active { transform: scale(.94); }
+.dia.hecho { background: var(--brand); color: #fff; }
+.dia.hoy-d { background: var(--ink); color: #fff; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); }
+.dia.perdido { background: var(--tint); color: var(--deep); }
+.dia.futuro { color: #B7AFA3; box-shadow: inset 0 0 0 1px var(--line); }
+.dia.sel { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--brand); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+.leyenda s { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; text-decoration: none; vertical-align: -1px; }
+
+/* actividad */
+.audio { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--card); border-radius: 16px; box-shadow: 0 0 0 1px rgba(26,26,26,.07); }
+.audio .play { width: 42px; height: 42px; border-radius: 50%; background: var(--deep); color: #fff; display: grid; place-items: center; flex: none; }
+.audio .onda { flex: 1; display: flex; align-items: center; gap: 3px; height: 34px; }
+.audio .onda i { flex: 1; background: var(--line); border-radius: 3px; min-width: 2px; }
+.audio.on .onda i:nth-child(-n+9) { background: var(--brand); }
+.imagen { display: grid; place-items: center; text-align: center; padding: 26px 16px; border-radius: 16px; background: repeating-linear-gradient(135deg, var(--soft), var(--soft) 12px, #E8E0D1 12px, #E8E0D1 24px); color: var(--muted); font-size: 13.5px; }
+.imagen svg { font-size: 26px; margin-bottom: 6px; }
+.paso { display: grid; grid-template-columns: 38px 1fr; gap: 0 14px; padding: 22px 0; border-top: 1px solid var(--line); }
+.paso .num { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: 'Jost'; font-weight: 500; background: var(--soft); color: var(--ink2); transition: background-color 200ms, color 200ms; }
+.paso.ok .num { background: var(--brand); color: #fff; }
+.paso.nocturno .num { background: var(--dusk); color: #fff; }
+.paso h3 { font-size: 20px; padding-top: 3px; }
+.paso .ayuda { color: var(--ink2); font-size: 14.5px; line-height: 1.55; margin-top: 6px; text-wrap: pretty; }
+.campos { margin-top: 14px; display: grid; gap: 8px; }
+.campo { display: flex; align-items: center; gap: 10px; }
+.campo b { width: 22px; text-align: right; font-weight: 500; color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.campo input, textarea.entrada, .form input, .form textarea, .form select { flex: 1; width: 100%; background: var(--soft); border: 0; border-radius: 12px; padding: 12px 14px; font-size: 15.5px; outline: 0; box-shadow: 0 0 0 1px transparent; transition: box-shadow 160ms, background-color 160ms; }
+.campo input:focus, textarea.entrada:focus, .form input:focus, .form textarea:focus, .form select:focus { background: var(--card); box-shadow: 0 0 0 2px var(--brand); }
+textarea.entrada { min-height: 96px; resize: vertical; margin-top: 12px; }
+.cont { font-size: 13px; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
+.ej { margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px rgba(26,26,26,.06); font-size: 14.5px; color: var(--ink2); font-style: italic; }
+.frase { margin-top: 12px; padding: 18px 20px; border-radius: 16px; background: var(--tint); color: #8A2C0E; font-family: 'Jost'; font-size: 21px; line-height: 1.3; }
+.opciones { display: grid; gap: 8px; margin-top: 12px; }
+.opciones button { text-align: left; padding: 13px 16px; border-radius: 12px; background: var(--soft); transition: background-color 160ms, box-shadow 160ms; }
+.opciones button[aria-checked=true] { background: var(--tint); box-shadow: 0 0 0 2px var(--brand); font-weight: 500; }
+.chk { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14.5px; cursor: pointer; }
+.chk input { width: 18px; height: 18px; accent-color: var(--deep); }
+.noche { margin-top: 12px; display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 16px; background: #E4E7EF; color: #3C4560; font-size: 14.5px; }
+.noche svg { font-size: 24px; }
+.cta { position: sticky; bottom: 0; padding: 14px 0 18px; background: linear-gradient(to top, var(--paper) 70%, transparent); margin-top: 10px; }
+.cta .btn { width: 100%; padding: 16px; }
+/* (definido más abajo) */
+.nota-m { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: #fff7e0; color: #6B5311; font-size: 13px; line-height: 1.5; }
+
+/* actividad: panel de progreso (solo computador) */
+.aside-p { display: none; }
+.aside-p h2 { margin-bottom: 12px; }
+.aside-p .item { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; color: var(--ink2); }
+.aside-p .item .pt { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: transparent; font-size: 13px; flex: none; transition: background-color 200ms; }
+.aside-p .item.ok { color: var(--ink); } .aside-p .item.ok .pt { background: var(--brand); color: #fff; }
+.aside-p .item.nx .pt { background: var(--dusk); color: #fff; }
+
+/* formularios del profesor */
+.form { display: grid; gap: 14px; }
+.form label { display: block; font-size: 13.5px; color: var(--muted); }
+.form label > :is(input,textarea,select) { margin-top: 6px; color: var(--ink); }
+.form textarea { min-height: 110px; resize: vertical; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+.cal button { min-width: 0; overflow: hidden; }
+.cal .ic svg:nth-child(n+2) { display: none; }
+.cal button { text-align: left; padding: 8px; border-radius: 12px; min-height: 66px; background: var(--card); box-shadow: 0 0 0 1px rgba(26,26,26,.08); display: flex; flex-direction: column; justify-content: space-between; transition: box-shadow 160ms; font-size: 11.5px; line-height: 1.25; }
+.cal button:hover { box-shadow: 0 0 0 1px rgba(26,26,26,.25); }
+.cal button.vacio { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--muted); }
+.cal button.sel { box-shadow: 0 0 0 2px var(--brand); }
+.cal .n { font-family: 'Jost'; font-weight: 500; font-size: 15px; }
+.cal .ic { display: flex; gap: 4px; font-size: 13px; color: var(--muted); }
+.cal .tt { display: none; color: var(--ink2); }
+.mini { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.mini svg { font-size: 17px; color: var(--muted); }
+.mini .x { margin-left: auto; color: var(--muted); font-size: 13px; }
+.barras { display: grid; grid-template-columns: repeat(28, 1fr); gap: 3px; align-items: end; height: 120px; }
+.barras i { display: block; background: var(--brand); border-radius: 3px 3px 0 0; min-height: 3px; }
+.barras i.f { background: var(--soft); }
+.tabla { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.tabla th { text-align: left; font-weight: 500; font-size: 12.5px; color: var(--muted); padding: 0 0 8px; border-bottom: 1px solid var(--ink); }
+.tabla td { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.tabla td:last-child, .tabla th:last-child { text-align: right; }
+.res { display: grid; grid-template-columns: 70px 1fr 42px; gap: 10px; align-items: center; font-size: 14px; padding: 6px 0; }
+
+/* ---- computador (contenedor ancho) ---- */
+@container p (min-width: 800px) {
+  .top { padding: 16px 40px 0; } .top img { height: 64px; }
+  .nav { display: flex; }
+  .tabbar { display: none; }
+  .pagina { padding: 34px 40px 80px; }
+  .h1 { font-size: 46px; }
+  .dos { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 0 64px; align-items: start; }
+  .dos > .sec, .dos > div > .sec:first-child { margin-top: 0; }
+  .dos > div > .alinea { padding-top: 22px; border-top: 1px solid var(--ink); }
+  .sec { margin-top: 44px; }
+  .mapa { grid-template-columns: repeat(14, 1fr); }
+  .portal.prof { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+  .portal.prof .top { display: none; } .portal.prof .pestanas { display: none; }
+  .lateral { display: flex; flex-direction: column; padding: 22px 18px; background: rgba(224,215,198,.35); border-right: 1px solid var(--line); min-height: 700px; }
+  .lateral img { height: 70px; margin: 0 0 18px -8px; align-self: flex-start; }
+  .lateral small { color: var(--muted); font-size: 13px; font-weight: 500; margin-bottom: 8px; padding-left: 12px; }
+  .lateral button { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; color: var(--ink2); font-size: 15px; text-align: left; }
+  .lateral button:hover { background: var(--soft); }
+  .lateral button[aria-current=page] { background: var(--card); color: var(--ink); font-weight: 500; box-shadow: 0 0 0 1px rgba(26,26,26,.08); }
+  .lateral .pie { margin-top: auto; font-size: 12.5px; color: var(--muted); padding-left: 12px; }
+  .cal .ic svg:nth-child(n+2) { display: inline-block; }
+  .cal { gap: 9px; } .cal button { min-height: 92px; padding: 11px; font-size: 12.5px; } .cal .tt { display: block; }
+  .editor { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 56px; align-items: start; }
+  .hoy .h2 { font-size: 34px; }
+  .actividad { max-width: 1060px; }
+  .act { display: grid; grid-template-columns: minmax(0, 660px) 300px; gap: 0 72px; align-items: start; }
+  .aside-p { display: block; position: sticky; top: 24px; padding-top: 22px; border-top: 1px solid var(--ink); }
+  .cta { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="barra">
+  <b>Maqueta · Portal MTH</b>
+  <div class="grupo"><span>Vista</span><div class="seg" id="seg-vista"><button data-vista="alumno">Alumno</button><button data-vista="profe">Profesor</button></div></div>
+  <div class="grupo"><span>Pantalla</span><select id="sel-pantalla" aria-label="Pantalla"></select></div>
+  <div class="grupo"><span>Dispositivo</span><div class="seg" id="seg-disp"><button data-disp="tel">Teléfono</button><button data-disp="pc">Computador</button></div></div>
+  <span class="nota">Datos de ejemplo · hoy es el 25 de diciembre (día 21)</span>
+</div>
+<div class="escenario">
+  <div class="disp pc" id="disp">
+    <div class="marco">
+      <div class="url"><i><s></s><s></s><s></s></i><span id="url">centro-mth.onrender.com</span></div>
+      <div class="pantalla"><div class="portal" id="portal"></div></div>
+    </div>
+  </div>
+</div>
+<script>
+const RETO = __RETO__;
+const LOGO = 'data:image/png;base64,__LOGO__';
+const HOY = 21;
+const PERDIDOS = [10, 19];
+const D = RETO.dias, dia = (n) => D.find((d) => d.n === n), etapaDe = (n) => RETO.etapas.find((e) => n >= e.desde && n <= e.hasta);
+const fecha = (iso, o = { day: 'numeric', month: 'long' }) => new Intl.DateTimeFormat('es', o).format(new Date(iso + 'T12:00:00'));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const P = (d) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC = {
+  sol: P('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>'),
+  luna: P('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'),
+  ok: P('<path d="M20 6 9 17l-5-5"/>'),
+  play: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  audio: P('<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2z"/>'),
+  imagen: P('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>'),
+  lista: P('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
+  texto: P('<path d="M4 6h16M4 12h16M4 18h10"/>'),
+  encuesta: P('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+  libro: P('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'),
+  atras: P('<path d="m15 18-6-6 6-6"/>'),
+  der: P('<path d="m9 18 6-6-6-6"/>'),
+  mas: P('<path d="M12 5v14M5 12h14"/>'),
+  casa: P('<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>'),
+  retos: P('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'),
+  aviso: P('<path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>'),
+  gente: P('<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5"/>'),
+  grafica: P('<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>'),
+  enlace: P('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>'),
+  user: P('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  estrella: P('<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.2 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>'),
+  candado: P('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+  doc: P('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>'),
+  video: P('<rect x="3" y="5" width="14" height="14" rx="2"/><path d="m17 10 4-2v8l-4-2z"/>'),
+  copiar: P('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'),
+};
+const ICT = { audio: IC.audio, imagen: IC.imagen, lista: IC.lista, reflexion: IC.texto, encuesta: IC.encuesta, lectura: IC.libro, frase: IC.estrella, agradecer: IC.sol, nocturna: IC.luna };
+
+/* ---------- estado ---------- */
+const S = { vista: 'alumno', pantalla: 'inicio', disp: 'pc', dia: HOY, diaB: HOY, resp: {}, audioOn: false };
+const PANT = {
+  alumno: [['inicio', 'Inicio'], ['productos', 'Mis productos'], ['reto', 'El reto'], ['hoy', 'Actividad de hoy'], ['resumen', 'Resumen del día'], ['final', 'Resumen final del reto']],
+  profe: [['p_retos', 'Retos'], ['p_constructor', 'Constructor del reto'], ['p_seguimiento', 'Seguimiento'], ['p_acceso', 'Participantes y acceso']],
+};
+const URLS = { inicio: '/', productos: '/productos', reto: '/retos/gratitud-2026', hoy: '/retos/gratitud-2026/hoy', resumen: '/retos/gratitud-2026/resumen', final: '/retos/gratitud-2026/final', p_retos: '/admin/retos', p_constructor: '/admin/retos/gratitud-2026/calendario', p_seguimiento: '/admin/retos/gratitud-2026/seguimiento', p_acceso: '/admin/retos/gratitud-2026/acceso' };
+
+const key = (n, i, j = '') => `${n}-${i}${j === '' ? '' : '-' + j}`;
+const R = (k, def = '') => (k in S.resp ? S.resp[k] : def);
+const pasosReq = (d) => (d.pasos || []).map((p, i) => [p, i]).filter(([p]) => p.tipo !== 'nocturna');
+function hecho(d, p, i) {
+  const n = d.n;
+  if (p.tipo === 'lista' || p.tipo === 'agradecer') return Array.from({ length: p.meta }, (_, j) => R(key(n, i, j)).trim()).every(Boolean);
+  if (p.tipo === 'reflexion') return R(key(n, i)).trim().length >= 3;
+  if (p.tipo === 'encuesta') return R(key(n, i)) !== '';
+  if (p.tipo === 'lectura' || p.tipo === 'frase') return R(key(n, i)) === true;
+  return false;
+}
+const avance = (d) => { const r = pasosReq(d); return [r.filter(([p, i]) => hecho(d, p, i)).length, r.length]; };
+
+/* ---------- cromos del portal ---------- */
+function cromoAlumno(cuerpo, activa) {
+  const items = [['inicio', 'Inicio', IC.casa], ['productos', 'Mis retos', IC.retos], ['aviso', 'Avisos', IC.aviso]];
+  const nav = items.map(([id, t]) => `<button data-ir="${id === 'aviso' ? 'inicio' : id}" ${id === activa ? 'aria-current="page"' : ''}>${t}</button>`).join('');
+  const tabs = items.map(([id, t, ic]) => `<button data-ir="${id === 'aviso' ? 'inicio' : id}" ${id === activa ? 'aria-current="page"' : ''}>${ic}${t}</button>`).join('');
+  return `<header class="top"><img src="${LOGO}" alt="MTH · Medición y Talento Humano" /><nav class="nav" aria-label="Principal">${nav}</nav><div class="yo"><span>Ana Pérez</span><span class="avatar">AP</span></div></header>
+    <main class="pagina">${cuerpo}</main><nav class="tabbar" aria-label="Principal">${tabs}</nav>`;
+}
+function cromoProfe(cuerpo, activa) {
+  const it = [['p_retos', 'Retos', IC.retos], ['p_constructor', 'Constructor', IC.lista], ['p_seguimiento', 'Seguimiento', IC.grafica], ['p_acceso', 'Participantes', IC.gente]];
+  const lat = it.map(([id, t, ic]) => `<button data-ir="${id}" ${id === activa ? 'aria-current="page"' : ''}>${ic}${t}</button>`).join('');
+  const pes = it.map(([id, t]) => `<button data-ir="${id}" ${id === activa ? 'aria-current="page"' : ''}>${t}</button>`).join('');
+  return `<aside class="lateral"><img src="${LOGO}" alt="MTH" /><small>Panel del profesor</small>${lat}<div class="pie">Johanna Rodriguez<br>Profesora</div></aside>
+    <div><header class="top"><img src="${LOGO}" alt="MTH" /><div class="yo"><span>Profesora</span><span class="avatar">JR</span></div></header><nav class="pestanas" aria-label="Panel">${pes}</nav><main class="pagina">${cuerpo}</main></div>`;
+}
+
+/* ---------- pantallas del alumno ---------- */
+function estadoDia(n) { return n === HOY ? 'hoy-d' : n < HOY ? (PERDIDOS.includes(n) ? 'perdido' : 'hecho') : 'futuro'; }
+function mapaDias(clickable = true, sel = null) {
+  return `<div class="mapa">${D.map((d) => `<button class="dia ${estadoDia(d.n)} ${sel === d.n ? 'sel' : ''} press" ${clickable ? `data-dia="${d.n}"` : ''} aria-label="Día ${d.n}: ${fecha(d.fecha)}">${d.n}</button>`).join('')}</div>
+  <div class="leyenda"><span><s style="background:var(--brand)"></s>Hecho</span><span><s style="background:var(--ink)"></s>Hoy</span><span><s style="background:var(--tint)"></s>Pendiente</span><span><s style="box-shadow:inset 0 0 0 1px var(--line)"></s>Por venir</span></div>`;
+}
+function pInicio() {
+  const d = dia(HOY), [h, t] = avance(d);
+  return `<h1 class="h1">Buenos días, Ana</h1><p class="sub cap">${fecha(dia(HOY).fecha, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+  <div class="dos" style="margin-top:26px"><div>
+    <section class="hoy"><p class="sub" style="margin:0">Tu actividad de hoy · ${esc(RETO.titulo)}</p>
+      <h2 class="h2">Día ${HOY}: ${esc(d.titulo)}</h2>
+      <p class="sub">${d.pasos.length} pasos · unos 15 minutos · ${h} de ${t} listos</p>
+      <div class="barra-p" style="margin:14px 0 18px"><i style="width:${(h / t) * 100}%"></i></div>
+      <button class="btn press" data-ir="hoy" data-dia="${HOY}">Hacer la actividad de hoy ${IC.der}</button>
+      <div class="noche" style="margin-top:18px">${IC.luna}<div><b style="font-weight:500">Piedra mágica esta noche</b><br>Te avisamos a las 9:00 p.m. para que agradezcas antes de dormir.</div></div>
+    </section>
+    <section class="sec"><h2 class="h2">Mis retos y productos</h2><div class="lista">
+      <button class="fila press" data-ir="reto"><div class="cuerpo"><div class="t">${esc(RETO.titulo)} <span class="chip b">En curso</span></div><div class="s">Día ${HOY} de ${RETO.duracionDias} · con ${esc(RETO.coach)}</div><div class="barra-p" style="margin-top:9px;max-width:300px"><i style="width:${(HOY / 28) * 100}%"></i></div></div>${IC.der}</button>
+      <div class="fila"><div class="cuerpo"><div class="t">La contabilidad de tu tiempo <span class="chip b">En curso</span></div><div class="s">9 de 14 días completos</div><div class="barra-p" style="margin-top:9px;max-width:300px"><i style="width:64%"></i></div></div>${IC.der}</div>
+    </div><button class="atras" data-ir="productos" style="margin-top:8px;color:var(--deep)">Ver todos mis productos</button></section>
+  </div><div>
+    <section class="sec alinea"><h2 class="h2">Avisos</h2><div class="lista">
+      <div class="fila" style="align-items:flex-start"><div class="cuerpo"><div class="s">Hoy · Johanna Rodriguez</div><div class="t" style="font-weight:400;margin-top:3px">Hoy hemos completado 210 + 20 = 230 bendiciones. Gracias por acompañarnos.</div></div></div>
+      <div class="fila" style="align-items:flex-start"><div class="cuerpo"><div class="s">Ayer · Edición especial</div><div class="t" style="font-weight:400;margin-top:3px">Mi regalo de Navidad para ustedes: ya está disponible en el día 20.</div></div></div>
+    </div></section>
+  </div></div>`;
+}
+function pProductos() {
+  return `<h1 class="h1">Mis productos</h1><p class="sub">Los retos y cursos a los que tienes acceso.</p>
+  <section class="sec"><h2 class="h2">En curso</h2><div class="lista">
+    <button class="fila press" data-ir="reto"><div class="cuerpo"><div class="t">${esc(RETO.titulo)}</div><div class="s">Reto · empezó el 5 de diciembre · acceso hasta el 31 de enero</div><div class="barra-p" style="margin-top:9px;max-width:320px"><i style="width:75%"></i></div></div><span class="chip b tnum">Día ${HOY}/28</span>${IC.der}</button>
+    <div class="fila"><div class="cuerpo"><div class="t">La contabilidad de tu tiempo</div><div class="s">Ejercicio · acceso permanente</div><div class="barra-p" style="margin-top:9px;max-width:320px"><i style="width:64%"></i></div></div><span class="chip b tnum">9/14 días</span>${IC.der}</div>
+  </div></section>
+  <section class="sec"><h2 class="h2">Terminados</h2><p class="p">Cuando termines un reto aparecerá aquí con su resumen final y tu certificado.</p></section>
+  <section class="sec"><h2 class="h2">Disponibles para ti</h2><p class="p">Aquí verás los próximos retos y cursos de MTH.</p></section>`;
+}
+function pReto() {
+  return `<button class="atras" data-ir="inicio">${IC.atras}Inicio</button>
+  <h1 class="h1" style="margin-top:6px">${esc(RETO.titulo)}</h1><p class="sub">${esc(RETO.subtitulo)} · con ${esc(RETO.coach)}</p>
+  <div class="dos" style="margin-top:20px"><div>
+    <p class="p" style="max-width:62ch">${esc(RETO.descripcion)}</p>
+    <section class="sec"><h2 class="h2">Tu mapa de ${RETO.duracionDias} días</h2>${mapaDias()}<p class="sub" style="margin-top:10px">Toca un día para ver su actividad.</p></section>
+    <section class="sec"><h2 class="h2">Etapas del reto</h2><div class="lista">${RETO.etapas.map((e) => {
+      const tot = e.hasta - e.desde + 1, hechos = Math.max(0, Math.min(HOY, e.hasta) - e.desde + 1) - PERDIDOS.filter((p) => p >= e.desde && p <= e.hasta && p < HOY).length;
+      const actual = HOY >= e.desde && HOY <= e.hasta;
+      return `<div class="fila" style="align-items:flex-start"><div class="cuerpo"><div class="t">${esc(e.titulo)} ${actual ? '<span class="chip b">Etapa actual</span>' : ''}</div><div class="s">Días ${e.desde} a ${e.hasta}</div><p class="p" style="font-size:14.5px;margin-top:6px">${esc(e.objetivo)}</p><div class="barra-p" style="margin-top:10px;max-width:340px"><i style="width:${Math.max(0, hechos) / tot * 100}%"></i></div></div><span class="tnum s">${Math.max(0, hechos)}/${tot}</span></div>`;
+    }).join('')}</div></section>
+  </div><div>
+    <section class="sec"><h2 class="h2">Lo que llevas</h2><dl>
+      <div class="libro"><dt>Días completados</dt><dd class="tnum">${HOY - 1 - PERDIDOS.length} de ${HOY - 1}</dd></div>
+      <div class="libro"><dt>Bendiciones de la mañana</dt><dd class="tnum">${(HOY - 1 - PERDIDOS.length) * 10}</dd></div>
+      <div class="libro"><dt>Piedras mágicas</dt><dd class="tnum">${HOY - 2 - PERDIDOS.length}</dd></div>
+      <div class="libro total"><dt>Racha actual</dt><dd class="tnum">1 día</dd></div></dl>
+      <button class="btn press" style="margin-top:20px;width:100%" data-ir="hoy" data-dia="${HOY}">Ir a la actividad de hoy</button></section>
+  </div></div>`;
+}
+function pasoHTML(d, p, i) {
+  const n = d.n, ok = hecho(d, p, i), nocturno = p.tipo === 'nocturna';
+  let cuerpo = '';
+  if (p.tipo === 'lista' || p.tipo === 'agradecer') {
+    const ejemplos = p.ejemplos ? p.ejemplos.map((e) => `<div class="ej">${esc(e)}</div>`).join('') : '';
+    const rotulo = p.tipo === 'agradecer' ? (j) => `Gracias por…` : () => '';
+    cuerpo = `${ejemplos}<div class="campos">${Array.from({ length: p.meta }, (_, j) => `<label class="campo"><b>${j + 1}</b><input data-k="${key(n, i, j)}" data-paso="${i}" value="${esc(R(key(n, i, j)))}" placeholder="${p.tipo === 'agradecer' ? '¡Gracias por el magnífico resultado de…!' : 'Gracias por…'}" aria-label="${esc(p.titulo)} ${j + 1}" /></label>`).join('')}</div>
+      <div class="cont" data-cont="${i}">${Array.from({ length: p.meta }, (_, j) => R(key(n, i, j)).trim()).filter(Boolean).length} de ${p.meta}</div>`;
+  } else if (p.tipo === 'reflexion') {
+    cuerpo = `<textarea class="entrada" data-k="${key(n, i)}" data-paso="${i}" placeholder="Escribe aquí tu reflexión…">${esc(R(key(n, i)))}</textarea>`;
+  } else if (p.tipo === 'encuesta') {
+    cuerpo = `<div class="opciones" role="radiogroup">${p.opciones.map((o) => `<button role="radio" aria-checked="${R(key(n, i)) === o}" data-op="${esc(o)}" data-k="${key(n, i)}" data-paso="${i}">${esc(o)}</button>`).join('')}</div>`;
+  } else if (p.tipo === 'frase') {
+    cuerpo = `${p.frase ? `<div class="frase">«${esc(p.frase)}»</div>` : ''}<label class="chk"><input type="checkbox" data-k="${key(n, i)}" data-paso="${i}" data-bool ${R(key(n, i)) === true ? 'checked' : ''}/> Lo tendré presente</label>`;
+  } else if (p.tipo === 'lectura') {
+    cuerpo = `${p.texto ? `<div class="frase" style="font-family:Inter;font-size:15.5px;background:var(--card);color:var(--ink2);box-shadow:0 0 0 1px rgba(26,26,26,.07)">${esc(p.texto)}</div>` : ''}<label class="chk"><input type="checkbox" data-k="${key(n, i)}" data-paso="${i}" data-bool ${R(key(n, i)) === true ? 'checked' : ''}/> Ya lo hice</label>`;
+  } else if (nocturno) {
+    cuerpo = `<div class="noche">${IC.luna}<div>Se habilita esta noche. Te avisamos a las 9:00 p.m.<label class="chk" style="margin-top:8px"><input type="checkbox" checked /> Recordármelo con una notificación</label></div></div>`;
+  }
+  return `<section class="paso ${ok ? 'ok' : ''} ${nocturno ? 'nocturno' : ''}" data-pasoblk="${i}"><div class="num">${ok ? IC.ok : nocturno ? IC.luna : i + 1}</div><div><h3>${esc(p.titulo)}</h3>${p.ayuda ? `<p class="ayuda">${esc(p.ayuda)}</p>` : ''}${cuerpo}</div></section>`;
+}
+function medioHTML(m) {
+  const [tipo, nombre] = m.split(':');
+  if (tipo === 'audio') return `<div class="audio ${S.audioOn ? 'on' : ''}" data-audio><button class="play press" aria-label="Reproducir ${esc(nombre)}">${IC.play}</button><div style="flex:1;min-width:0"><div style="font-size:14.5px;font-weight:500">${esc(nombre)}</div><div class="onda" aria-hidden="true">${Array.from({ length: 34 }, (_, k) => `<i style="height:${30 + Math.abs(Math.sin(k * 1.7)) * 70}%"></i>`).join('')}</div></div><span class="s tnum" style="color:var(--muted);font-size:13px">2:14</span></div>`;
+  return `<div class="imagen">${IC.imagen}<div>${esc(nombre)}<br><span style="font-size:12px">(aquí va la imagen del reto)</span></div></div>`;
+}
+function pHoy() {
+  const d = dia(S.dia), e = etapaDe(d.n);
+  const cab = `<button class="atras" data-ir="reto">${IC.atras}${esc(RETO.titulo)}</button>`;
+  if (d.estado === 'vacio') return `${cab}<h1 class="h1" style="margin-top:6px">Día ${d.n}</h1><p class="sub">${fecha(d.fecha)}</p><div class="nota-m" style="margin-top:22px">Este día todavía no tiene actividad cargada en la maqueta. En el portal real, la profesora lo arma desde el <b>Constructor del reto</b>.</div>`;
+  const [h, t] = avance(d), esHoy = d.n === HOY;
+  const todos = h === t;
+  const progreso = `<div class="barra-p" style="margin-bottom:12px"><i data-prog style="width:${(h / t) * 100}%"></i></div>
+    <button class="btn press" style="width:100%" data-terminar ${todos ? '' : 'disabled'}>${esHoy ? 'Terminar la actividad de hoy' : 'Marcar como repasado'}</button>
+    <p class="sub" data-faltan style="text-align:center;margin-top:8px">${todos ? 'Todo listo.' : `${h} de ${t} pasos listos`}${d.pasos.some((p) => p.tipo === 'nocturna') ? ' · la piedra mágica queda para esta noche' : ''}</p>`;
+  const lateral = `<h2 class="h2">Tu día</h2>${d.pasos.map((p, i) => `<div class="item ${p.tipo === 'nocturna' ? 'nx' : hecho(d, p, i) ? 'ok' : ''}" data-aside-step="${i}"><span class="pt">${p.tipo === 'nocturna' ? IC.luna : IC.ok}</span>${esc(p.titulo)}</div>`).join('')}<div style="margin-top:18px">${progreso}</div>`;
+  return `<div class="actividad">${cab}
+  <h1 class="h1" style="margin-top:6px;max-width:22ch">Día ${d.n}: ${esc(d.titulo)}</h1><p class="sub">${esHoy ? 'Hoy · ' : 'Repaso · '}${fecha(d.fecha, { weekday: 'long', day: 'numeric', month: 'long' })} · ${esc(e.titulo)}</p>
+  <div class="act" style="margin-top:20px"><div>
+  <p class="p">${esc(d.consigna)}</p>
+  <div style="display:grid;gap:10px;margin-top:18px">${(d.medios || []).map(medioHTML).join('')}</div>
+  <div style="margin-top:26px">${(d.pasos || []).map((p, i) => pasoHTML(d, p, i)).join('')}</div>
+  ${d.preguntaGrupo ? `<div class="paso" style="border-top:1px solid var(--line)"><div class="num">${IC.gente}</div><div><h3>Para compartir con el grupo</h3><p class="ayuda" style="color:var(--ink2);font-size:14.5px;margin-top:6px">${esc(d.preguntaGrupo)}</p><textarea class="entrada" style="min-height:70px" placeholder="Opcional: cuéntanos…"></textarea></div></div>` : ''}
+  <div class="cta">${progreso}</div>
+  <div class="nota-m">Maqueta: <button class="btn sm sec2" data-autocompletar style="margin-left:6px">Rellenar con un ejemplo</button></div>
+  </div><aside class="aside-p">${lateral}</aside></div></div>`;
+}
+const MIS = ['Mi familia reunida', 'Mi salud', 'El techo que me abriga', 'Mis amigos', 'Este camino compartido', 'El café de la mañana', 'Mi trabajo', 'La risa de mis hijos', 'Poder respirar hondo', 'Un nuevo día'];
+function autocompletar() {
+  const d = dia(S.dia);
+  (d.pasos || []).forEach((p, i) => {
+    if (p.tipo === 'lista') for (let j = 0; j < p.meta; j++) S.resp[key(d.n, i, j)] = MIS[(j + i * 3) % MIS.length];
+    if (p.tipo === 'agradecer') for (let j = 0; j < p.meta; j++) S.resp[key(d.n, i, j)] = ['¡Gracias por el magnífico resultado del almuerzo en familia!', '¡Gracias por el magnífico resultado de esa llamada especial!', '¡Gracias por el magnífico resultado de mi descanso y paz!'][j % 3];
+    if (p.tipo === 'reflexion') S.resp[key(d.n, i)] = 'Me di cuenta de que agradecer cambia la forma en que miro lo que me pasa.';
+    if (p.tipo === 'encuesta') S.resp[key(d.n, i)] = p.opciones[0];
+    if (p.tipo === 'lectura' || p.tipo === 'frase') S.resp[key(d.n, i)] = true;
+  });
+}
+function pResumen() {
+  const d = dia(S.dia === HOY || !dia(S.dia).pasos ? HOY : S.dia), listaPaso = (d.pasos || []).findIndex((p) => p.tipo === 'lista');
+  const bend = Array.from({ length: 10 }, (_, j) => R(key(d.n, listaPaso, j)).trim() || MIS[j]);
+  return `<div class="actividad"><p class="sub" style="margin:0">Día ${d.n} completado</p>
+  <h1 class="h1" style="margin-top:4px">Gracias, Ana. Hoy sumaste 10 bendiciones.</h1>
+  <div class="dos" style="margin-top:26px"><div>
+    <dl><div class="libro"><dt>Bendiciones de hoy</dt><dd class="tnum">10</dd></div>
+      <div class="libro"><dt>Momentos agradecidos por adelantado</dt><dd class="tnum">3</dd></div>
+      <div class="libro"><dt>Piedra mágica de hoy</dt><dd><span class="chip t">Esta noche</span></dd></div>
+      <div class="libro"><dt>Bendiciones de la mañana, en total</dt><dd class="tnum">${(HOY - PERDIDOS.length) * 10}</dd></div>
+      <div class="libro total"><dt>Racha</dt><dd class="tnum">2 días seguidos</dd></div></dl>
+    <section class="sec"><h2 class="h2">Lo que escribiste hoy</h2><div class="lista">${bend.map((b, j) => `<div class="mini"><b class="tnum" style="width:20px;color:var(--muted);font-weight:500">${j + 1}</b>${esc(b)}</div>`).join('')}</div></section>
+  </div><div>
+    <section class="sec"><h2 class="h2">Mensaje de ${esc(RETO.coach.split(' ')[0])}</h2>
+      <p class="p" style="margin-top:6px">Qué regalo tan hermoso que hoy nos toque practicar el agradecer por adelantado para que todo fluya en armonía, amor y paz.</p>
+      <p class="sub" style="margin-top:10px">${esc(dia(HOY).preguntaGrupo)}</p><textarea class="entrada" style="min-height:70px" placeholder="Compartir con el grupo (opcional)"></textarea></section>
+    <section class="sec"><h2 class="h2">Mañana</h2><div class="fila" style="border-top:1px solid var(--line)"><div class="cuerpo"><div class="t">Día 22: ${esc(dia(22).titulo)}</div><div class="s">${IC.candado} Se abre mañana a las 6:00 a.m.</div></div></div>
+      <button class="btn press" style="margin-top:18px;width:100%" data-ir="inicio">Volver al inicio</button></section>
+  </div></div></div>`;
+}
+function pFinal() {
+  return `<div class="actividad"><p class="sub" style="margin:0">${esc(RETO.titulo)}</p>
+  <h1 class="h1" style="margin-top:4px">Completaste el reto, Ana.</h1><p class="p" style="margin-top:10px;max-width:60ch">Fueron 28 días de agradecer cada mañana y cada noche. Esto es lo que construiste.</p>
+  <div class="dos" style="margin-top:26px"><div>
+    <dl><div class="libro"><dt>Días completados</dt><dd class="tnum">26 de 28</dd></div>
+      <div class="libro"><dt>Bendiciones de la mañana</dt><dd class="tnum">260</dd></div>
+      <div class="libro"><dt>Piedras mágicas de la noche</dt><dd class="tnum">25</dd></div>
+      <div class="libro"><dt>Racha más larga</dt><dd class="tnum">14 días</dd></div>
+      <div class="libro total"><dt>Total de bendiciones</dt><dd class="tnum">285</dd></div></dl>
+    <section class="sec"><h2 class="h2">Por etapa</h2><div class="lista">${RETO.etapas.map((e, i) => `<div class="fila"><span class="avatar" style="background:var(--brand);color:#fff">${IC.ok}</span><div class="cuerpo"><div class="t">${esc(e.titulo)}</div><div class="s">Días ${e.desde} a ${e.hasta}</div></div><span class="tnum s">${[7, 14, 5][i]}/${e.hasta - e.desde + 1 > 7 && i === 1 ? 15 : e.hasta - e.desde + 1}</span></div>`).join('')}</div></section>
+  </div><div>
+    <section class="sec"><h2 class="h2">Tus descubrimientos</h2><p class="p" style="margin-top:6px">¿Qué descubrimientos has hecho? Si eres repitiente: ¿qué descubriste ahora que es diferente de los anteriores?</p><textarea class="entrada" placeholder="Escribe tu cierre del reto…"></textarea></section>
+    <section class="sec"><h2 class="h2">Mensaje final</h2>${medioHTML('audio:Mensaje final de Johanna')}</section>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px"><button class="btn press">Descargar mi certificado</button><button class="btn sec2 press" data-ir="productos">Mis productos</button></div>
+  </div></div></div>`;
+}
+
+/* ---------- pantallas del profesor ---------- */
+function pRetos() {
+  return `<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end"><div><h1 class="h1">Retos</h1><p class="sub">Los cursos y retos que MTH tiene publicados.</p></div><button class="btn press">${IC.mas} Nuevo reto</button></div>
+  <section class="sec"><div class="lista">
+    <button class="fila press" data-ir="p_constructor"><div class="cuerpo"><div class="t">${esc(RETO.titulo)} <span class="chip b">En curso</span></div><div class="s">28 días · empezó el 5 de dic. · hoy es el día ${HOY} · 3 etapas · 15 días con actividad cargada</div></div><div style="text-align:right"><div class="jost tnum" style="font-size:22px">84</div><div class="s">participantes</div></div>${IC.der}</button>
+    <div class="fila"><div class="cuerpo"><div class="t">La contabilidad de tu tiempo <span class="chip">Ejercicio</span></div><div class="s">Registro por bloques de 30 minutos · ya está en la plataforma</div></div><div style="text-align:right"><div class="jost tnum" style="font-size:22px">12</div><div class="s">alumnos</div></div>${IC.der}</div>
+    <button class="fila press" style="color:var(--muted)"><span class="avatar" style="background:var(--soft);color:var(--ink2)">${IC.mas}</span><div class="cuerpo"><div class="t">Crear un reto nuevo</div><div class="s">Desde cero o copiando uno anterior</div></div></button>
+  </div></section>`;
+}
+function pConstructor() {
+  const d = dia(S.diaB), e = etapaDe(d.n), vacio = d.estado === 'vacio';
+  const tipos = (x) => [...new Set((x.pasos || []).map((p) => p.tipo))].slice(0, 3).map((t) => ICT[t] || '').join('');
+  const cal = `<div class="cal">${D.map((x) => `<button data-diab="${x.n}" class="press ${x.estado === 'vacio' ? 'vacio' : ''} ${x.n === S.diaB ? 'sel' : ''}" aria-label="Día ${x.n}"><span class="n tnum">${x.n}</span><span class="tt">${x.estado === 'vacio' ? 'Sin actividad' : esc(x.titulo.length > 30 ? x.titulo.slice(0, 29) + '…' : x.titulo)}</span><span class="ic">${x.estado === 'vacio' ? IC.mas : tipos(x)}</span></button>`).join('')}</div>`;
+  const pasos = (d.pasos || []).map((p, i) => `<div class="mini">${ICT[p.tipo] || ''}<span>${esc(p.titulo)}</span><span class="x">${{ lista: `Lista de ${p.meta}`, agradecer: `${p.meta} gracias`, reflexion: 'Reflexión', encuesta: 'Encuesta', lectura: 'Lectura', frase: 'Frase', nocturna: 'Nocturna' }[p.tipo]}</span></div>`).join('');
+  const medios = (d.medios || []).map((m) => { const [t, n] = m.split(':'); return `<div class="mini">${t === 'audio' ? IC.audio : IC.imagen}<span>${esc(n)}</span><span class="x">${t === 'audio' ? 'Audio' : 'Imagen'}</span></div>`; }).join('');
+  return `<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end"><div><button class="atras" data-ir="p_retos">${IC.atras}Retos</button><h1 class="h1">${esc(RETO.titulo)}</h1><p class="sub">Calendario de actividades · ${D.filter((x) => x.estado === 'contenido').length} de 28 días con actividad</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec2 sm press">Vista previa como alumno</button><button class="btn sm press">Publicar cambios</button></div></div>
+  <section class="sec">${cal}<p class="leyenda" style="margin-top:12px"><span>Toca un día para armarlo o editarlo. Los días con línea punteada aún no tienen actividad.</span></p></section>
+  <section class="sec editor"><div><h2 class="h2">Día ${d.n} · ${fecha(d.fecha)}</h2><p class="sub" style="margin-bottom:16px">${esc(e.titulo)} · se publica a las 6:00 a.m.</p>
+    <div class="form"><label>Título de la actividad<input value="${vacio ? '' : esc(d.titulo)}" placeholder="Ej.: Enumeremos bendiciones" /></label>
+    <label>Consigna: la orden del profesor<textarea placeholder="Lo que debe hacer la persona hoy…">${vacio ? '' : esc(d.consigna)}</textarea></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label>Etapa<select><option>${esc(e.titulo)}</option>${RETO.etapas.filter((x) => x.id !== e.id).map((x) => `<option>${esc(x.titulo)}</option>`).join('')}</select></label><label>Se publica<select><option>6:00 a.m.</option><option>8:00 a.m.</option></select></label></div></div>
+  </div><div><h2 class="h2">Medios</h2><div class="lista" style="margin-top:8px">${medios || '<p class="sub" style="padding:10px 0">Sin medios todavía.</p>'}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="btn sec2 sm press">${IC.audio} Audio</button><button class="btn sec2 sm press">${IC.imagen} Imagen</button><button class="btn sec2 sm press">${IC.video} Video</button><button class="btn sec2 sm press">${IC.doc} PDF</button></div>
+    <h2 class="h2" style="margin-top:30px">Qué hace el alumno</h2><div class="lista" style="margin-top:8px">${pasos || '<p class="sub" style="padding:10px 0">Sin pasos todavía.</p>'}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="btn sec2 sm press">${IC.mas} Lista</button><button class="btn sec2 sm press">${IC.mas} Reflexión</button><button class="btn sec2 sm press">${IC.mas} Encuesta</button><button class="btn sec2 sm press">${IC.mas} Lectura</button><button class="btn sec2 sm press">${IC.mas} Nocturna</button></div></div></section>`;
+}
+function pSeguimiento() {
+  const pct = (n) => (n > HOY ? 0 : Math.round(88 - (n - 1) * 1.15 - (n % 5 === 0 ? 5 : 0)));
+  return `<h1 class="h1">Seguimiento</h1><p class="sub">${esc(RETO.titulo)} · datos de ejemplo</p>
+  <div class="dos" style="margin-top:22px"><div>
+    <section class="sec"><h2 class="h2">Quién completó cada día</h2><div class="barras" role="img" aria-label="Porcentaje de participantes que completó cada día">${D.map((d) => `<i class="${d.n > HOY ? 'f' : ''}" style="height:${d.n > HOY ? 100 : pct(d.n)}%" title="Día ${d.n}: ${pct(d.n)}%"></i>`).join('')}</div>
+      <p class="leyenda" style="margin-top:8px"><span>Día 1</span><span style="margin-left:auto">Día 28</span></p></section>
+    <section class="sec"><h2 class="h2">Participantes</h2><table class="tabla"><thead><tr><th>Nombre</th><th>Racha</th><th>Días</th><th>Avance</th></tr></thead><tbody>
+      ${[['Ana Pérez', 2, 19], ['Carlos Rivas', 21, 21], ['María Linares', 14, 20], ['Luis Duarte', 0, 11], ['Sofía Mora', 9, 18], ['Diego Salas', 0, 6]].map(([n, r, dd]) => `<tr><td>${n}</td><td class="tnum">${r}</td><td class="tnum">${dd}/21</td><td><div class="barra-p" style="width:90px;display:inline-block;vertical-align:middle"><i style="width:${dd / 21 * 100}%"></i></div></td></tr>`).join('')}</tbody></table></section>
+  </div><div>
+    <section class="sec"><h2 class="h2">Del grupo</h2><dl><div class="libro"><dt>Bendiciones escritas</dt><dd class="tnum">14.280</dd></div><div class="libro"><dt>Piedras mágicas</dt><dd class="tnum">1.536</dd></div><div class="libro"><dt>Completaron el día de hoy</dt><dd class="tnum">61 de 84</dd></div><div class="libro total"><dt>Sin actividad hace 3 días o más</dt><dd class="tnum" style="color:var(--deep)">9</dd></div></dl></section>
+    <section class="sec"><h2 class="h2">Encuesta del día 16</h2><p class="sub">¿Cuánto dedicas a cultivar tu salud?</p>
+      ${[['Nada', 6], ['Un poco', 38], ['Regular', 41], ['Mucho', 15]].map(([o, v]) => `<div class="res"><span>${o}</span><div class="barra-p"><i style="width:${v}%"></i></div><b class="tnum" style="font-weight:500">${v}%</b></div>`).join('')}</section>
+  </div></div>`;
+}
+function pAcceso() {
+  return `<h1 class="h1">Participantes y acceso</h1><p class="sub">Cómo entra la gente al ${esc(RETO.titulo)}.</p>
+  <div class="dos" style="margin-top:22px"><div>
+    <section class="sec"><h2 class="h2">Enlace de invitación</h2><p class="p" style="margin:6px 0 12px">Quien lo abra crea su cuenta y queda dentro del reto, empezando por el día 1.</p>
+      <div class="audio" style="gap:10px"><span style="flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">centro-mth.onrender.com/r/gratitud-2026</span><button class="btn sm press" data-copiar>${IC.copiar} Copiar</button></div>
+      <div class="form" style="margin-top:18px"><label>Cuándo empieza cada persona<select><option>Desde que se inscribe (día 1 personal)</option><option>En una fecha fija para todos</option></select></label><label>Acceso hasta<input value="31 de enero de 2027" /></label></div></section>
+    <section class="sec"><h2 class="h2">Inscribir por correo</h2><div class="form" style="margin-top:8px"><label>Correos (uno por línea)<textarea placeholder="nombre@correo.com"></textarea></label></div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sm press">Inscribir</button><button class="btn sec2 sm press">Importar un CSV</button></div></section>
+  </div><div>
+    <section class="sec"><h2 class="h2">Pendientes de aprobar</h2><div class="lista"><div class="fila"><div class="cuerpo"><div class="t">Valeria Ortiz</div><div class="s">Pidió acceso hace 2 horas</div></div><button class="btn sm press">Aprobar</button></div><div class="fila"><div class="cuerpo"><div class="t">Andrés Mejía</div><div class="s">Pidió acceso ayer</div></div><button class="btn sm press">Aprobar</button></div></div></section>
+    <section class="sec"><h2 class="h2">Avisos del reto</h2><p class="p" style="margin:6px 0 12px">Las notificaciones salen por OneSignal.</p>
+      <div class="lista"><div class="mini">${IC.sol}<span>Actividad del día disponible</span><span class="x">6:00 a.m.</span></div><div class="mini">${IC.aviso}<span>Recordatorio si no la completó</span><span class="x">6:00 p.m.</span></div><div class="mini">${IC.luna}<span>Piedra mágica</span><span class="x">9:00 p.m.</span></div></div></section>
+  </div></div>`;
+}
+const VISTAS = { inicio: [pInicio, 'a'], productos: [pProductos, 'a'], reto: [pReto, 'a'], hoy: [pHoy, 'a'], resumen: [pResumen, 'a'], final: [pFinal, 'a'], p_retos: [pRetos, 'p'], p_constructor: [pConstructor, 'p'], p_seguimiento: [pSeguimiento, 'p'], p_acceso: [pAcceso, 'p'] };
+
+/* ---------- render y eventos ---------- */
+const portal = document.getElementById('portal');
+function render(conservar = false) {
+  const [fn, rol] = VISTAS[S.pantalla];
+  const y = document.querySelector('.disp.tel .pantalla')?.scrollTop ?? 0;
+  const activa = { inicio: 'inicio', productos: 'productos', reto: 'productos', hoy: 'productos', resumen: 'productos', final: 'productos' }[S.pantalla] ?? S.pantalla;
+  portal.className = 'portal ' + (rol === 'p' ? 'prof' : '');
+  portal.innerHTML = rol === 'p' ? cromoProfe(fn(), activa) : cromoAlumno(fn(), activa === 'productos' && S.pantalla === 'inicio' ? 'inicio' : activa);
+  document.getElementById('url').textContent = 'centro-mth.onrender.com' + URLS[S.pantalla];
+  history.replaceState(null, '', '#' + S.pantalla + (S.disp === 'tel' ? ',tel' : ''));
+  document.getElementById('disp').className = 'disp ' + S.disp;
+  document.querySelectorAll('#seg-vista button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.vista === S.vista));
+  document.querySelectorAll('#seg-disp button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.disp === S.disp));
+  const sel = document.getElementById('sel-pantalla');
+  sel.innerHTML = PANT[S.vista].map(([id, t]) => `<option value="${id}" ${id === S.pantalla ? 'selected' : ''}>${t}</option>`).join('');
+  const sc = document.querySelector('.disp.tel .pantalla'); if (sc) sc.scrollTop = conservar ? y : 0;
+  if (!conservar) window.scrollTo({ top: 0 });
+}
+function ir(p, extra = {}) {
+  Object.assign(S, extra); S.pantalla = p; S.vista = VISTAS[p][1] === 'p' ? 'profe' : 'alumno'; render();
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button, [data-ir]'); if (!t) return;
+  if (t.dataset.vista) return ir(t.dataset.vista === 'profe' ? 'p_retos' : 'inicio');
+  if (t.dataset.disp) { S.disp = t.dataset.disp; return render(true); }
+  if (t.dataset.ir) return ir(t.dataset.ir, t.dataset.dia ? { dia: +t.dataset.dia } : {});
+  if (t.dataset.dia && !t.dataset.ir) return ir('hoy', { dia: +t.dataset.dia });
+  if (t.dataset.diab) { S.diaB = +t.dataset.diab; return render(true); }
+  if (t.dataset.op) { S.resp[t.dataset.k] = t.dataset.op; return render(true); }
+  if (t.closest('[data-audio]') && t.classList.contains('play')) { S.audioOn = !S.audioOn; return render(true); }
+  if (t.dataset.autocompletar !== undefined) { autocompletar(); return render(true); }
+  if (t.dataset.terminar !== undefined) return ir('resumen');
+  if (t.dataset.copiar !== undefined) { t.lastChild.textContent = ' ¡Copiado!'; setTimeout(() => (t.lastChild.textContent = ' Copiar'), 1500); }
+});
+document.addEventListener('input', (e) => {
+  const k = e.target.dataset?.k; if (!k) return;
+  S.resp[k] = e.target.dataset.bool !== undefined ? e.target.checked : e.target.value;
+  const d = dia(S.dia), i = +e.target.dataset.paso, p = d.pasos[i], ok = hecho(d, p, i);
+  const blk = document.querySelector(`[data-pasoblk="${i}"]`); blk.classList.toggle('ok', ok);
+  blk.querySelector('.num').innerHTML = ok ? IC.ok : i + 1;
+  const c = document.querySelector(`[data-cont="${i}"]`); if (c) c.textContent = `${Array.from({ length: p.meta }, (_, j) => R(key(d.n, i, j)).trim()).filter(Boolean).length} de ${p.meta}`;
+  const [h, t] = avance(d);
+  document.querySelectorAll(`[data-aside-step="${i}"]`).forEach((el) => el.classList.toggle('ok', ok));
+  document.querySelectorAll('[data-prog]').forEach((el) => (el.style.width = `${(h / t) * 100}%`));
+  document.querySelectorAll('[data-terminar]').forEach((el) => (el.disabled = h !== t));
+  document.querySelectorAll('[data-faltan]').forEach((f) => (f.firstChild.textContent = h === t ? 'Todo listo.' : `${h} de ${t} pasos listos`));
+});
+document.getElementById('sel-pantalla').addEventListener('change', (e) => ir(e.target.value));
+// Cada pantalla tiene su propio enlace (#reto, #p_constructor…; con ",tel" abre en teléfono) para compartirlas.
+function aplicarHash() {
+  const [p, v] = location.hash.slice(1).split(',');
+  if (!VISTAS[p]) return;
+  S.pantalla = p; S.vista = VISTAS[p][1] === 'p' ? 'profe' : 'alumno'; if (v) S.disp = v === 'tel' ? 'tel' : 'pc';
+  render();
+}
+window.addEventListener('hashchange', aplicarHash);
+if (location.hash) aplicarHash(); else render();
+</script>
+</body>
+</html>
