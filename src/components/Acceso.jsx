@@ -3,9 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2 } from 'lucide-react'
 import { supabase, configurado } from '../lib/supabase'
 import { NOMBRE } from '../marca'
+import Manchas from './Manchas'
 
 const field =
-  'w-full rounded-xl bg-zinc-200/70 px-4 py-3.5 text-[16px] outline-none ring-1 ring-transparent transition-shadow placeholder:text-zinc-400 focus:bg-zinc-50 focus:ring-brand'
+  'w-full rounded-2xl bg-zinc-100 px-4 py-3.5 text-[16px] outline-none ring-1 ring-transparent transition-shadow placeholder:text-zinc-400 focus:bg-white focus:ring-brand'
 const ease = [0.23, 1, 0.32, 1]
 const rise = (i) => ({ initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.4, ease, delay: i * 0.06 } })
 
@@ -80,7 +81,9 @@ export default function Acceso() {
 
   const crear = modo === 'crear', olvide = modo === 'olvide'
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 py-12">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10 sm:px-6">
+      <Manchas />
+      <div className="tarjeta px-6 py-9 sm:px-9">
       <motion.img {...rise(0)} src="/logo-mth.png" alt="MTH · Medición y Talento Humano" width="191" height="106" className="-ml-2 h-[88px] w-auto self-start" />
       <motion.h1 {...rise(1)} className="mt-8 text-[2.5rem] font-medium leading-[1.05] text-balance">{NOMBRE}</motion.h1>
       <motion.p {...rise(2)} className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-zinc-500 text-pretty">
@@ -90,7 +93,7 @@ export default function Acceso() {
       <motion.div {...rise(3)} className="mt-9">
         {!olvide && (
           <>
-            <button type="button" onClick={conGoogle} disabled={!!cargando} className="btn-press flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-zinc-50 font-medium ring-1 ring-zinc-300 hover:bg-white disabled:opacity-60">
+            <button type="button" onClick={conGoogle} disabled={!!cargando} className="btn-press flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-white font-medium ring-1 ring-zinc-300 hover:bg-zinc-50 disabled:opacity-60">
               {cargando === 'google' ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Google />}
               Continuar con Google
             </button>
@@ -112,7 +115,7 @@ export default function Acceso() {
           <p role="alert" className="min-h-5 text-sm text-brand-deep">{error}</p>
           {aviso && <p role="status" className="rounded-xl bg-brand-tint/60 px-4 py-3 text-sm leading-relaxed text-zinc-700 text-pretty">{aviso}</p>}
 
-          <button disabled={!!cargando} className="btn-press flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-deep font-medium text-white hover:bg-brand-deep/90 disabled:opacity-60">
+          <button disabled={!!cargando} className="btn-primario w-full disabled:opacity-60">
             {cargando === 'correo' && <Loader2 className="size-4 animate-spin" aria-hidden />}
             {olvide ? 'Enviarme el enlace' : crear ? 'Crear cuenta' : 'Entrar'}
           </button>
@@ -125,6 +128,7 @@ export default function Acceso() {
         </button>
         {modo === 'entrar' && <button type="button" onClick={() => cambiar('olvide')} className="underline decoration-zinc-300 underline-offset-4 hover:text-zinc-900">Olvidé mi contraseña</button>}
       </motion.div>
+      </div>
     </main>
   )
 }
@@ -141,16 +145,19 @@ export function NuevaClave({ onListo }) {
     if (error) setError(traducirError(error.message)); else onListo()
   }
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 py-12">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10 sm:px-6">
+      <Manchas />
+      <div className="tarjeta px-6 py-9 sm:px-9">
       <img src="/logo-mth.png" alt="MTH" width="191" height="106" className="-ml-2 h-[88px] w-auto self-start" />
       <h1 className="mt-8 text-[2rem] font-medium leading-[1.05] text-balance">Crea tu contraseña nueva</h1>
       <form onSubmit={enviar} className="mt-8 space-y-3">
         <input className={field} type="password" placeholder="Contraseña nueva (mínimo 8)" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
         <p role="alert" className="min-h-5 text-sm text-brand-deep">{error}</p>
-        <button disabled={cargando} className="btn-press flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-deep font-medium text-white disabled:opacity-60">
+        <button disabled={cargando} className="btn-primario w-full disabled:opacity-60">
           {cargando && <Loader2 className="size-4 animate-spin" aria-hidden />}Guardar y entrar
         </button>
       </form>
+      </div>
     </main>
   )
 }

@@ -33,7 +33,7 @@ export default function Reto({ slug, session }) {
       {!ins && (
         <div className="mt-8">
           {producto
-            ? <Enlace href={`/p/${producto.slug}`} className="btn-press inline-flex h-14 items-center gap-2 rounded-2xl bg-brand-deep px-8 font-medium text-white hover:bg-brand-deep/90">Ver cómo unirme <ArrowRight className="size-4" aria-hidden /></Enlace>
+            ? <Enlace href={`/p/${producto.slug}`} className="btn-primario">Ver cómo unirme <ArrowRight className="size-4" aria-hidden /></Enlace>
             : <p className="text-sm text-zinc-500">Este reto es por invitación.</p>}
         </div>
       )}
@@ -42,18 +42,18 @@ export default function Reto({ slug, session }) {
         <>
           <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
             {hoy > 0 && porDia.has(hoy) && !diasHechos.has(hoy) && (
-              <Enlace href={`/retos/${slug}/hoy`} className="btn-press inline-flex h-14 items-center gap-2 rounded-2xl bg-brand-deep px-7 font-medium text-white hover:bg-brand-deep/90">Hacer la actividad de hoy <ArrowRight className="size-4" aria-hidden /></Enlace>
+              <Enlace href={`/retos/${slug}/hoy`} className="btn-primario">Hacer la actividad de hoy <ArrowRight className="size-4" aria-hidden /></Enlace>
             )}
-            <dl className="flex gap-8 text-sm text-zinc-500">
-              <div><dt>Día</dt><dd className="tnum text-xl font-medium text-zinc-900">{Math.max(hoy, 0)} de {reto.duracion_dias}</dd></div>
-              <div><dt>Hechos</dt><dd className="tnum text-xl font-medium text-zinc-900">{diasHechos.size}</dd></div>
-              <div><dt>Racha</dt><dd className="tnum text-xl font-medium text-zinc-900">{racha(hoy, diasHechos)}</dd></div>
+            <dl className="flex flex-wrap gap-3 text-sm text-zinc-500">
+              {[['Día', `${Math.max(hoy, 0)} de ${reto.duracion_dias}`], ['Hechos', diasHechos.size], ['Racha', racha(hoy, diasHechos)]].map(([t, v]) => (
+                <div key={t} className="tarjeta-sm min-w-[6.5rem] px-4 py-3"><dt>{t}</dt><dd className="tnum text-xl font-medium text-zinc-900">{v}</dd></div>
+              ))}
             </dl>
           </div>
 
-          <div className="mt-12 space-y-10">
+          <div className="mt-10 space-y-4">
             {etapas.map((e) => (
-              <section key={e.id} aria-labelledby={`e${e.id}`}>
+              <section key={e.id} aria-labelledby={`e${e.id}`} className="tarjeta p-5 sm:p-8">
                 <h2 id={`e${e.id}`} className="text-2xl font-medium">Etapa {e.orden}: {e.titulo}</h2>
                 <p className="mt-1 max-w-prose text-[15px] leading-relaxed text-zinc-600 text-pretty">{e.objetivo} <span className="text-zinc-400">· días {e.dia_desde} a {e.dia_hasta}</span></p>
                 <ol className="mt-4 grid grid-cols-7 gap-1.5 sm:gap-2">
@@ -62,13 +62,13 @@ export default function Reto({ slug, session }) {
                     const estado = estadoDia({ dia: n, hoy, hayActividad: !!a, completada: !!a && hechas.has(a.id) })
                     const abre = estado === 'hecho' || estado === 'hoy' || estado === 'pendiente'
                     const clases = {
-                      hecho: 'bg-teal/15 text-zinc-900 ring-teal/40', hoy: 'bg-brand-deep text-white ring-brand-deep',
-                      pendiente: 'bg-brand-tint text-zinc-900 ring-brand/40', vacio: 'border border-dashed border-zinc-300 text-zinc-400 ring-transparent', futuro: 'bg-zinc-200/60 text-zinc-400 ring-transparent',
+                      hecho: 'bg-[#DCEBEC] text-zinc-900 ring-teal/30', hoy: 'bg-brand-deep text-white ring-brand-deep shadow-[0_8px_18px_-6px_rgba(197,54,15,.55)]',
+                      pendiente: 'bg-brand-tint text-zinc-900 ring-brand/40', vacio: 'border border-dashed border-zinc-300 text-zinc-400 ring-transparent', futuro: 'bg-zinc-100 text-zinc-400 ring-transparent',
                     }[estado]
                     const etiqueta = { hecho: 'hecho', hoy: 'hoy', pendiente: 'pendiente', vacio: 'sin actividad', futuro: 'aún no se abre' }[estado]
                     const caja = (
                       <motion.span initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25, ease, delay: i * 0.015 }}
-                        className={`relative grid aspect-square min-h-11 place-items-center rounded-xl text-sm font-medium ring-1 ${clases}`}>
+                        className={`relative grid aspect-square min-h-11 place-items-center rounded-2xl text-sm font-medium ring-1 ${clases}`}>
                         <span className="tnum">{n}</span>
                         {estado === 'hecho' && <Check className="absolute right-1 top-1 size-3 text-teal" aria-hidden />}
                         {estado === 'futuro' && <Lock className="absolute right-1 top-1 size-3" aria-hidden />}

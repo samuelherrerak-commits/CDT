@@ -34,12 +34,28 @@
 :root { color-scheme: light; }
 html, body, #root { min-height: 100%; }
 body {
-  @apply bg-zinc-100 text-zinc-900 antialiased font-sans;
+  @apply bg-zinc-50 text-zinc-900 antialiased font-sans;
   -webkit-tap-highlight-color: transparent;
   caret-color: var(--color-brand);
   scrollbar-color: var(--color-zinc-300) transparent;
 }
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; }
+
+/* ---- Aula amable: piezas compartidas por la landing y el portal ---- */
+.tarjeta { background: #fff; border-radius: 28px; box-shadow: 0 1px 0 rgba(26,26,26,.06), 0 14px 34px -12px rgba(26,26,26,.12); }
+.tarjeta-sm { background: #fff; border-radius: 20px; box-shadow: 0 0 0 1px rgba(26,26,26,.07); }
+.btn-primario, .btn-borde, .btn-suave { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 3.25rem; padding: 0 1.75rem; border-radius: 1rem; font-weight: 600; font-size: 15px; transition: transform 160ms var(--ease-out-strong), background-color 160ms, opacity 160ms, box-shadow 160ms; }
+.btn-primario:active, .btn-borde:active, .btn-suave:active { transform: scale(.97); }
+.btn-primario { background: var(--color-brand-deep); color: #fff; }
+.btn-primario:hover { background: #A82E0B; }
+.btn-primario:disabled { background: color-mix(in srgb, var(--color-brand-deep) 40%, transparent); cursor: not-allowed; }
+.btn-borde { color: var(--color-brand-deep); box-shadow: inset 0 0 0 1.5px var(--color-brand-deep); }
+.btn-borde:hover { background: var(--color-brand-tint); }
+.btn-suave { background: var(--color-zinc-200); color: var(--color-zinc-900); }
+.btn-suave:hover { background: var(--color-zinc-300); }
+.btn-chico { height: 2.625rem; padding: 0 1.25rem; border-radius: .75rem; font-size: 14px; }
+.arco { border-radius: 999px 999px 40px 40px; border: 2px dashed var(--color-brand); padding: 12px; }
+.arco > .foto { width: 100%; height: 100%; border-radius: 999px 999px 30px 30px; overflow: hidden; background: repeating-linear-gradient(135deg, rgba(232,71,31,.08) 0 10px, rgba(232,71,31,.14) 10px 20px), var(--color-brand-tint); }
 
 .btn-press { transition: transform 160ms var(--ease-out-strong), background-color 160ms, opacity 160ms; }
 .btn-press:active { transform: scale(0.97); }

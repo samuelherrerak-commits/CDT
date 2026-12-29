@@ -39,9 +39,9 @@ export default function Pedidos() {
           <section className="mt-10" aria-labelledby="pend">
             <h2 id="pend" className="text-2xl font-medium">Por revisar <span className="tnum text-zinc-400">{pendientes.length}</span></h2>
             {pendientes.length === 0 && <p className="mt-4 text-sm text-zinc-500">No hay pagos pendientes.</p>}
-            <ul className="mt-3 divide-y divide-zinc-300 border-y border-zinc-300">
+            <ul className="mt-4 space-y-3">
               {pendientes.map((p) => (
-                <li key={p.id} className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
+                <li key={p.id} className="tarjeta flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                   <div className="min-w-0 flex-1">
                     <p className="text-lg font-medium">{p.alumno?.nombre || 'Sin nombre'} <span className="text-[15px] font-normal text-zinc-500">· {p.alumno?.email}</span></p>
                     <p className="mt-0.5 text-[15px] text-zinc-700">{p.producto?.titulo} · <span className="tnum font-medium">{precio(p.monto_centavos, p.moneda)}</span></p>
@@ -64,9 +64,9 @@ export default function Pedidos() {
           {resueltos.length > 0 && (
             <section className="mt-12" aria-labelledby="res">
               <h2 id="res" className="text-2xl font-medium">Resueltos</h2>
-              <ul className="mt-3 divide-y divide-zinc-300 border-y border-zinc-300">
+              <ul className="mt-4 space-y-2">
                 {resueltos.map((p) => (
-                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-4 text-[15px]">
+                  <li key={p.id} className="tarjeta-sm flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-[15px]">
                     <span className="min-w-0"><span className="font-medium">{p.alumno?.nombre}</span> · {p.producto?.titulo} · <span className="tnum">{precio(p.monto_centavos, p.moneda)}</span> <span className="text-zinc-500">· ref. {p.referencia}</span></span>
                     <span className={p.estado === 'aprobado' ? 'text-teal' : 'text-zinc-500'}>{ESTADO[p.estado]}</span>
                   </li>

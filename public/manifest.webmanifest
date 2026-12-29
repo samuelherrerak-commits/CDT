@@ -4,8 +4,8 @@
   "description": "Ejercicios, avisos y progreso del curso · Medición y Talento Humano",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F6F1E8",
-  "theme_color": "#F6F1E8",
+  "background_color": "#FBF8F2",
+  "theme_color": "#FBF8F2",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }

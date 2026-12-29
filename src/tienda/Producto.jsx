@@ -7,7 +7,7 @@ import { cargarProducto, crearPedido, reclamarGratis } from './datos'
 import Portada, { ETIQUETA } from './Portada'
 
 const METODOS = ['Pago móvil', 'Zelle', 'Transferencia', 'Otro']
-const campo = 'w-full rounded-xl bg-zinc-200/70 px-4 py-3.5 text-[16px] outline-none ring-1 ring-transparent transition-shadow placeholder:text-zinc-400 focus:bg-zinc-50 focus:ring-brand'
+const campo = 'w-full rounded-2xl bg-zinc-100 px-4 py-3.5 text-[16px] outline-none ring-1 ring-transparent transition-shadow placeholder:text-zinc-400 focus:bg-white focus:ring-brand'
 
 function Pago({ producto, onListo }) {
   const [form, setForm] = useState({ metodo: '', referencia: '', nota: '' })
@@ -32,7 +32,7 @@ function Pago({ producto, onListo }) {
         <legend className="text-sm font-medium">2. Cuéntanos cómo pagaste</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {METODOS.map((m) => (
-            <label key={m} className={`btn-press cursor-pointer rounded-full px-4 py-2 text-sm ring-1 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand ${form.metodo === m ? 'bg-zinc-900 text-zinc-100 ring-zinc-900' : 'ring-zinc-300 hover:bg-zinc-200'}`}>
+            <label key={m} className={`btn-press cursor-pointer rounded-full px-4 py-2 text-sm ring-1 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand ${form.metodo === m ? 'bg-brand-deep text-white ring-brand-deep' : 'bg-white ring-zinc-300 hover:bg-zinc-100'}`}>
               <input type="radio" name="metodo" value={m} checked={form.metodo === m} onChange={set('metodo')} className="sr-only" required />{m}
             </label>
           ))}
@@ -40,7 +40,7 @@ function Pago({ producto, onListo }) {
       </fieldset>
       <input aria-label="Número de referencia del pago" className={campo} placeholder="Número de referencia" value={form.referencia} onChange={set('referencia')} required minLength={3} maxLength={80} />
       <input aria-label="Nota (opcional)" className={campo} placeholder="Nota (opcional)" value={form.nota} onChange={set('nota')} maxLength={300} />
-      <button disabled={enviando} className="btn-press flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-deep font-medium text-white hover:bg-brand-deep/90 disabled:opacity-60">
+      <button disabled={enviando} className="btn-primario w-full disabled:opacity-60">
         {enviando && <Loader2 className="size-4 animate-spin" aria-hidden />}Ya pagué: avisar
       </button>
     </form>
@@ -81,16 +81,16 @@ export default function Producto({ slug, session }) {
   if (inscripcion) {
     accion = <p className="text-[15px] text-zinc-600">Ya tienes este producto.</p>
   } else if (!session) {
-    accion = <button onClick={entrar} className="btn-press flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-deep font-medium text-white hover:bg-brand-deep/90">{gratis ? 'Entrar para unirme' : 'Entrar para comprar'} <ArrowRight className="size-4" aria-hidden /></button>
+    accion = <button onClick={entrar} className="btn-primario w-full">{gratis ? 'Entrar para unirme' : 'Entrar para comprar'} <ArrowRight className="size-4" aria-hidden /></button>
   } else if (gratis) {
-    accion = <button onClick={unir} disabled={uniendo} className="btn-press flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-deep font-medium text-white hover:bg-brand-deep/90 disabled:opacity-60">{uniendo && <Loader2 className="size-4 animate-spin" aria-hidden />}Unirme gratis</button>
+    accion = <button onClick={unir} disabled={uniendo} className="btn-primario w-full disabled:opacity-60">{uniendo && <Loader2 className="size-4 animate-spin" aria-hidden />}Unirme gratis</button>
   } else if (revision) {
-    accion = <div className="flex items-start gap-3 rounded-2xl bg-ochre/25 p-4 text-[15px]"><Clock className="mt-0.5 size-5 shrink-0" aria-hidden /><p>Estamos revisando tu pago (ref. {pedido.referencia}). Cuando lo aprobemos, el acceso aparece en tu inicio.</p></div>
+    accion = <div className="flex items-start gap-3 rounded-2xl bg-[#F6E7C2] p-4 text-[15px]"><Clock className="mt-0.5 size-5 shrink-0" aria-hidden /><p>Estamos revisando tu pago (ref. {pedido.referencia}). Cuando lo aprobemos, el acceso aparece en tu inicio.</p></div>
   } else if (!pagando) {
     accion = (
       <>
         {pedido?.estado === 'rechazado' && <p role="alert" className="mb-3 rounded-2xl bg-brand-tint p-4 text-[15px] text-brand-deep">No pudimos confirmar tu pago anterior. Puedes intentarlo de nuevo con otra referencia.</p>}
-        <button onClick={() => setPagando(true)} className="btn-press flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-deep font-medium text-white hover:bg-brand-deep/90">Comprar <ArrowRight className="size-4" aria-hidden /></button>
+        <button onClick={() => setPagando(true)} className="btn-primario w-full">Comprar <ArrowRight className="size-4" aria-hidden /></button>
       </>
     )
   } else {
@@ -118,10 +118,10 @@ export default function Producto({ slug, session }) {
 
           {p.temario?.length > 0 && (
             <section className="mt-12" aria-labelledby="tem"><h2 id="tem" className="text-2xl font-medium">Temario</h2>
-              <ol className="mt-4 divide-y divide-zinc-300 border-y border-zinc-300">
+              <ol className="mt-4 space-y-3">
                 {p.temario.map((t, i) => (
-                  <li key={t.titulo} className="grid gap-1 py-5 sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-4">
-                    <span className="tnum text-sm text-zinc-500 sm:pt-1.5">0{i + 1}</span>
+                  <li key={t.titulo} className="tarjeta-sm grid gap-1 p-5 sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-4">
+                    <span className="tnum grid size-9 place-items-center rounded-full bg-brand-tint text-sm font-semibold text-brand-deep">{i + 1}</span>
                     <div><p className="text-xl font-medium" style={{ fontFamily: 'var(--font-display)' }}>{t.titulo}</p>{t.dias && <p className="mt-0.5 text-sm text-zinc-500">{t.dias}</p>}{t.detalle && <p className="mt-2 max-w-prose text-[15px] leading-relaxed text-zinc-600 text-pretty">{t.detalle}</p>}</div>
                   </li>
                 ))}
@@ -131,11 +131,11 @@ export default function Producto({ slug, session }) {
         </div>
 
         <aside className="lg:sticky lg:top-6 lg:self-start" aria-label="Acceso al producto">
-          <div className="rounded-3xl bg-zinc-50 p-6 ring-1 ring-zinc-300 sm:p-7">
+          <div className="tarjeta p-6 sm:p-7">
             <p className="tnum text-5xl font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>{precio(p.precio_centavos, p.moneda)}</p>
             {!gratis && <p className="mt-1 text-sm text-zinc-500">Pago único · {p.moneda}</p>}
             <div className="mt-6">{accion}</div>
-            {inscripcion && retoSlug && <Enlace href={`/retos/${retoSlug}/hoy`} className="btn-press mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-deep font-medium text-white hover:bg-brand-deep/90">Ir a mi actividad de hoy <ArrowRight className="size-4" aria-hidden /></Enlace>}
+            {inscripcion && retoSlug && <Enlace href={`/retos/${retoSlug}/hoy`} className="btn-primario mt-4 w-full">Ir a mi actividad de hoy <ArrowRight className="size-4" aria-hidden /></Enlace>}
           </div>
         </aside>
       </div>
