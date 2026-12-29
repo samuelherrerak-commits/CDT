@@ -1,5 +1,7 @@
 # Centro MTH
 
+> **Nota:** el backend de Google Sheets (`apps-script/`) es provisional. El classroom se construye sobre Supabase: ver `supabase/LEEME.md` y `maqueta/LEEME.md`.
+
 Sitio estático (React + Vite + Tailwind + Framer Motion) donde viven todos los ejercicios del curso de Medición y Talento Humano. Cada persona entra con una sola cuenta y ve sus ejercicios, los avisos del profesor y su progreso. Backend: Google Apps Script sobre una hoja de cálculo. Notificaciones: OneSignal.
 
 Ejercicios hoy: **La contabilidad de tu tiempo** (`src/ejercicios/contabilidad`).

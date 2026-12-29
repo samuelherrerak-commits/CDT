@@ -1,0 +1,154 @@
+// Prueba el esquema del classroom en un Postgres local (PGlite), con las mismas políticas RLS que tendrá Supabase.
+// Uso: cd supabase/pruebas && npm i && npm test
+import { PGlite } from '@electric-sql/pglite'
+import { readFileSync, readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+
+const aqui = dirname(fileURLToPath(import.meta.url)), raiz = join(aqui, '..')
+const db = new PGlite()
+let fallos = 0
+const ok = (n, c, extra = '') => { console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : extra); if (!c) fallos++ }
+const q = async (sql, p = []) => (await db.query(sql, p)).rows
+const n = async (sql, p) => (await q(sql, p)).length
+const falla = async (nombre, sql, patron = /./) => {
+  try { await db.query(sql); ok(nombre, false, '(no falló)') } catch (e) { ok(nombre, patron.test(e.message), e.message) }
+}
+const como = async (id) => { await db.exec('reset role'); await q(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ sub: id, role: 'authenticated' })]); await db.exec('set role authenticated') }
+const anonimo = async () => { await db.exec('reset role'); await q(`select set_config('request.jwt.claims', '', false)`); await db.exec('set role anon') }
+const admin = () => db.exec('reset role')
+
+// --- entorno mínimo de Supabase: roles y auth.users / auth.uid() ---
+await db.exec(`
+  create role anon nologin; create role authenticated nologin; create role service_role nologin;
+  create schema auth;
+  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
+  create function auth.uid() returns uuid language sql stable as $$ select nullif(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub', '')::uuid $$;
+  grant usage on schema auth, public to anon, authenticated;
+  grant execute on function auth.uid() to anon, authenticated;`)
+for (const f of readdirSync(join(raiz, 'migrations')).sort()) await db.exec(readFileSync(join(raiz, 'migrations', f), 'utf8'))
+await db.exec(readFileSync(join(raiz, 'seed.sql'), 'utf8'))
+
+const ID = { admin: 'a0000000-0000-0000-0000-000000000001', coach: 'c0000000-0000-0000-0000-000000000002', otroProfe: 'c0000000-0000-0000-0000-000000000003',
+  ana: '10000000-0000-0000-0000-000000000001', luis: '10000000-0000-0000-0000-000000000002', mia: '10000000-0000-0000-0000-000000000003', nuevo: '10000000-0000-0000-0000-000000000004' }
+for (const [k, id] of Object.entries(ID)) await q(`insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)`, [id, k + '@mail.com', JSON.stringify({ nombre: k })])
+await q(`update perfiles set rol = 'admin' where id = $1`, [ID.admin])
+await q(`update perfiles set rol = 'profesor' where id in ($1, $2)`, [ID.coach, ID.otroProfe])
+await q(`update retos set coach_id = $1 where slug = 'gratitud-2026'`, [ID.coach])
+const RETO = (await q(`select id from retos where slug = 'gratitud-2026'`))[0].id
+// Un segundo reto (de otro profesor) para probar que no se mezclan
+const RETO2 = (await q(`insert into retos (slug, titulo, duracion_dias, coach_id, estado) values ('otro-reto', 'Otro reto', 7, $1, 'publicado') returning id`, [ID.otroProfe]))[0].id
+await q(`insert into etapas (reto_id, orden, titulo, dia_desde, dia_hasta) values ($1, 1, 'Única', 1, 7)`, [RETO2])
+await q(`insert into actividades (reto_id, dia, titulo, estado) values ($1, 1, 'Día 1 del otro reto', 'publicada')`, [RETO2])
+const hoy = `((now() at time zone 'America/Caracas')::date)`
+const insc = async (alumno, reto, dias, estado = 'activa') =>
+  (await q(`insert into inscripciones (reto_id, alumno_id, fecha_inicio, estado) values ($1, $2, ${hoy} - $3::int, $4) returning id`, [reto, alumno, dias, estado]))[0].id
+const I_ANA = await insc(ID.ana, RETO, 5)         // hoy es su día 6
+const I_LUIS = await insc(ID.luis, RETO, 0)       // hoy es su día 1
+const I_MIA = await insc(ID.mia, RETO, -1)        // empieza mañana → día 0
+const ACT2 = (await q(`select id from actividades where reto_id = $1`, [RETO2]))[0].id   // actividad de OTRO reto
+const ACT = Object.fromEntries((await q(`select dia, id from actividades where reto_id = $1`, [RETO])).map((r) => [r.dia, r.id]))
+
+console.log('— datos cargados —')
+ok('seed: 3 etapas y 15 actividades del Reto de la Gratitud', (await q(`select count(*)::int c from etapas where reto_id = $1`, [RETO]))[0].c === 3 && Object.keys(ACT).length === 15)
+ok('seed: el día 21 trae sus 5 pasos + la pregunta del grupo', (await q(`select jsonb_array_length(pasos) c from actividades where id = $1`, [ACT[21]]))[0].c === 6)
+ok('al crear un usuario se crea su perfil de alumno', (await q(`select rol from perfiles where id = $1`, [ID.ana]))[0].rol === 'alumno')
+
+console.log('— el alumno solo ve lo que ya le toca —')
+await como(ID.ana)
+ok('Ana (día 6) ve las actividades de los días 1 a 6', JSON.stringify((await q(`select dia from actividades where reto_id = $1 order by dia`, [RETO])).map((r) => r.dia)) === '[1,2,3,4,5,6]')
+ok('Ana NO puede leer el día 21 (ni por consulta directa)', await n(`select 1 from actividades where id = $1`, [ACT[21]]) === 0)
+ok('Ana ve las etapas de su reto', await n(`select 1 from etapas where reto_id = $1`, [RETO]) === 3)
+ok('Ana no ve actividades de un reto en el que no está', await n(`select 1 from actividades where reto_id = $1`, [RETO2]) === 0)
+ok('pero el otro reto sí aparece en el catálogo (publicado)', await n(`select 1 from retos where id = $1`, [RETO2]) === 1)
+await como(ID.luis)
+ok('Luis (día 1) solo ve el día 1', JSON.stringify((await q(`select dia from actividades where reto_id = $1`, [RETO])).map((r) => r.dia)) === '[1]')
+await como(ID.mia)
+ok('Mía (empieza mañana) no ve ninguna actividad todavía', await n(`select 1 from actividades where reto_id = $1`, [RETO]) === 0)
+await como(ID.nuevo)
+ok('quien no está inscrita no ve actividades ni etapas', await n(`select 1 from actividades`) === 0 && await n(`select 1 from etapas where reto_id = $1`, [RETO]) === 0)
+
+console.log('— entregas —')
+await como(ID.ana)
+await q(`insert into entregas (inscripcion_id, actividad_id, respuestas) values ($1, $2, '{"lista":["a","b"]}')`, [I_ANA, ACT[3]]); ok('Ana entrega el día 3', true)
+await falla('Ana NO puede entregar el día 21 (aún bloqueado)', `insert into entregas (inscripcion_id, actividad_id) values ('${I_ANA}', '${ACT[21]}')`, /row-level security/)
+await falla('Ana NO puede entregar con la inscripción de otra persona', `insert into entregas (inscripcion_id, actividad_id) values ('${I_LUIS}', '${ACT[1]}')`, /row-level security/)
+await falla('Ana NO puede entregar una actividad de otro reto (aunque conozca su id)', `insert into entregas (inscripcion_id, actividad_id) values ('${I_ANA}', '${ACT2}')`, /row-level security/)
+await q(`update entregas set completada_en = now(), respuestas = '{"x":1}' where inscripcion_id = $1`, [I_ANA]); ok('Ana edita y completa su entrega', (await q(`select completada_en from entregas`))[0].completada_en !== null)
+await falla('Ana NO puede escribirse un comentario del profesor', `update entregas set comentario_profesor = 'bien hecho' where inscripcion_id = '${I_ANA}'`, /permission denied/)
+await q(`select comentar_entrega((select id from entregas limit 1), 'me lo pongo yo')`).then(() => ok('Ana NO puede usar comentar_entrega', false), (e) => ok('Ana NO puede usar comentar_entrega', /Sin permiso/.test(e.message), e.message))
+await como(ID.luis)
+ok('Luis no ve las entregas de Ana', await n(`select 1 from entregas`) === 0)
+
+console.log('— cuentas y roles —')
+await como(ID.ana)
+await falla('Ana NO puede cambiarse el rol', `update perfiles set rol = 'admin' where id = '${ID.ana}'`, /permission denied/)
+await q(`update perfiles set nombre = 'Ana P.' where id = $1`, [ID.ana]); ok('Ana sí puede cambiar su nombre', (await q(`select nombre from perfiles where id = $1`, [ID.ana]))[0].nombre === 'Ana P.')
+ok('Ana solo ve su propio perfil', await n(`select 1 from perfiles`) === 1)
+await falla('Ana NO puede crear retos', `insert into retos (slug, titulo, duracion_dias) values ('hack', 'x', 3)`, /permission denied|row-level security/)
+ok('Ana NO puede modificar actividades (0 filas afectadas)', (await q(`update actividades set titulo = 'x' where id = $1 returning id`, [ACT[1]])).length === 0)
+await falla('Ana NO puede inscribirse sola en otro reto', `insert into inscripciones (reto_id, alumno_id) values ('${RETO2}', '${ID.ana}')`, /row-level security/)
+await q(`select admin_cambiar_rol($1, 'admin')`, [ID.ana]).then(() => ok('Ana NO puede usar admin_cambiar_rol', false), (e) => ok('Ana NO puede usar admin_cambiar_rol', /Sin permiso/.test(e.message)))
+await q(`insert into eventos (usuario_id, tipo) values ($1, 'abrio_actividad')`, [ID.ana]); ok('Ana registra un evento propio', true)
+await falla('Ana NO registra eventos a nombre de otra persona', `insert into eventos (usuario_id, tipo) values ('${ID.luis}', 'x')`, /row-level security/)
+ok('Ana NO puede leer eventos', await n(`select 1 from eventos`) === 0)
+
+console.log('— profesor —')
+await como(ID.coach)
+ok('el profesor del reto ve las 15 actividades (también las futuras)', await n(`select 1 from actividades where reto_id = $1`, [RETO]) === 15)
+ok('el profesor ve las inscripciones y entregas de SU reto', await n(`select 1 from inscripciones where reto_id = $1`, [RETO]) === 3 && await n(`select 1 from entregas`) === 1)
+await q(`select comentar_entrega((select id from entregas limit 1), 'Muy bien, sigue así')`); await admin()
+ok('el profesor comenta una entrega', (await q(`select comentario_profesor c from entregas`))[0].c === 'Muy bien, sigue así')
+await como(ID.coach)
+await q(`update actividades set consigna = 'ajustada' where id = $1`, [ACT[1]]); ok('el profesor edita sus actividades', (await q(`select consigna from actividades where id = $1`, [ACT[1]]))[0].consigna === 'ajustada')
+await q(`insert into actividades (reto_id, dia, titulo) values ($1, 8, 'Nueva')`, [RETO]); ok('el profesor agrega una actividad', true)
+await falla('una actividad no puede pasarse de la duración del reto', `insert into actividades (reto_id, dia, titulo) values ('${RETO}', 29, 'Fuera')`, /excede la duración/)
+await como(ID.otroProfe)
+ok('otro profesor NO ve inscripciones ni entregas del reto ajeno', await n(`select 1 from inscripciones where reto_id = $1`, [RETO]) === 0 && await n(`select 1 from entregas`) === 0)
+ok('otro profesor NO ve actividades en borrador/futuras del reto ajeno', await n(`select 1 from actividades where reto_id = $1`, [RETO]) === 0)
+await q(`select comentar_entrega((select id from entregas limit 1), 'intruso')`).then(() => ok('otro profesor NO puede comentar entregas ajenas', false), (e) => ok('otro profesor NO puede comentar entregas ajenas', /Sin permiso/.test(e.message)))
+ok('otro profesor NO puede editar el reto ajeno (0 filas)', (await q(`update retos set titulo = 'x' where id = $1 returning id`, [RETO])).length === 0)
+await q(`insert into retos (slug, titulo, duracion_dias, coach_id) values ('mio', 'Mío', 3, $1)`, [ID.otroProfe]); ok('un profesor crea su propio reto', true)
+await falla('un profesor NO puede crear un reto a nombre de otra persona', `insert into retos (slug, titulo, duracion_dias, coach_id) values ('ajeno', 'x', 3, '${ID.coach}')`, /row-level security/)
+
+console.log('— administrador —')
+await como(ID.admin)
+ok('el admin ve todos los perfiles, inscripciones y actividades', await n(`select 1 from perfiles`) === 7 && await n(`select 1 from inscripciones`) === 3 && await n(`select 1 from actividades where reto_id = $1`, [RETO]) === 16)
+await q(`select admin_cambiar_rol($1, 'profesor')`, [ID.nuevo]); await admin()
+ok('el admin cambia el rol de una persona', (await q(`select rol from perfiles where id = $1`, [ID.nuevo]))[0].rol === 'profesor')
+await como(ID.admin); await q(`select admin_activar($1, false)`, [ID.nuevo]); await admin()
+ok('el admin desactiva una cuenta', (await q(`select activo from perfiles where id = $1`, [ID.nuevo]))[0].activo === false)
+await como(ID.nuevo)
+ok('una cuenta desactivada pierde sus permisos de rol', await n(`select 1 from retos where coach_id = '${ID.nuevo}'`) === 0 && (await q(`select rol_actual() r`))[0].r === null)
+
+console.log('— anuncios —')
+await admin()
+await q(`insert into anuncios (titulo, mensaje, destino) values ('Para todos', 'x', 'todos'), ('Solo alumnos', 'x', 'alumnos')`)
+await q(`insert into anuncios (reto_id, titulo, mensaje, destino) values ($1, 'Del reto', 'x', 'reto')`, [RETO])
+await como(ID.ana); ok('Ana ve los anuncios de todos, de alumnos y de su reto', await n(`select 1 from anuncios`) === 3)
+await como(ID.nuevo); await admin(); await q(`update perfiles set activo = true, rol = 'alumno' where id = $1`, [ID.nuevo]); await como(ID.nuevo)
+ok('quien no está en el reto NO ve el anuncio del reto', await n(`select 1 from anuncios`) === 2)
+await como(ID.otroProfe); ok('un profesor NO ve los anuncios dirigidos a alumnos', await n(`select 1 from anuncios where destino = 'alumnos'`) === 0)
+await como(ID.ana); await falla('Ana NO puede publicar anuncios', `insert into anuncios (titulo, mensaje) values ('x', 'y')`, /permission denied|row-level security/)
+
+console.log('— reglas de fechas —')
+await admin()
+const I_VIEJA = await insc(ID.nuevo, RETO, 100)
+ok('el día nunca pasa de la duración del reto (28)', (await q(`select dia_actual($1) d`, [I_VIEJA]))[0].d === 28)
+ok('día actual: Ana 6, Luis 1, Mía 0', [(await q(`select dia_actual($1) d`, [I_ANA]))[0].d, (await q(`select dia_actual($1) d`, [I_LUIS]))[0].d, (await q(`select dia_actual($1) d`, [I_MIA]))[0].d].join() === '6,1,0')
+await q(`update inscripciones set estado = 'cancelada' where id = $1`, [I_ANA])
+ok('una inscripción cancelada vale día 0', (await q(`select dia_actual($1) d`, [I_ANA]))[0].d === 0)
+await como(ID.ana); ok('y deja de ver las actividades', await n(`select 1 from actividades where reto_id = $1`, [RETO]) === 0)
+await admin()
+await q(`insert into retos (slug, titulo, duracion_dias, modo_inicio, fecha_fija, estado) values ('cohorte-1', 'Cohorte', 10, 'cohorte', '2027-03-01', 'publicado')`)
+const I_C = (await q(`insert into inscripciones (reto_id, alumno_id, fecha_inicio) select id, $1, '2020-01-01' from retos where slug = 'cohorte-1' returning fecha_inicio::text f`, [ID.luis]))[0].f
+ok('en un reto por cohorte la fecha de inicio la fija el reto', I_C === '2027-03-01', I_C)
+await falla('un reto por cohorte exige fecha fija', `insert into retos (slug, titulo, duracion_dias, modo_inicio) values ('sin-fecha', 'x', 5, 'cohorte')`, /check/)
+
+console.log('— sin sesión —')
+await anonimo()
+await falla('sin iniciar sesión no se puede leer nada', `select * from retos`, /permission denied/)
+await falla('sin iniciar sesión no se puede leer perfiles', `select * from perfiles`, /permission denied/)
+
+console.log(fallos ? `\n${fallos} prueba(s) fallaron` : '\nTodas las pruebas pasaron')
+process.exit(fallos ? 1 : 0)
