@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Check, Lock, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
-import { cargarReto, unirme } from './datos'
+import { ArrowLeft, ArrowRight, Check, Lock } from 'lucide-react'
+import { cargarReto } from './datos'
 import { estadoDia, racha } from './reglas'
-import { Enlace, navegar } from '../lib/router'
+import { Enlace } from '../lib/router'
 
 const ease = [0.23, 1, 0.32, 1]
 
@@ -12,23 +11,17 @@ const ease = [0.23, 1, 0.32, 1]
 export default function Reto({ slug, session }) {
   const [d, setD] = useState(undefined) // undefined = cargando, null = no existe
   const [error, setError] = useState('')
-  const [uniendo, setUniendo] = useState(false)
   useEffect(() => { cargarReto(slug, session.id).then(setD).catch((e) => setError(e.message)) }, [slug, session.id])
 
   if (error) return <p role="alert" className="text-sm text-brand-deep">No se pudo cargar: {error}</p>
   if (d === undefined) return <p className="text-sm text-zinc-500">Cargando…</p>
   if (d === null) return <p className="text-sm text-zinc-600">Ese reto no existe o no está disponible.</p>
 
-  const { reto, ins, etapas, actividades, dia: hoy, entregas } = d
+  const { reto, ins, etapas, actividades, dia: hoy, entregas, producto } = d
   const hechas = new Set(entregas.filter((e) => e.completada_en).map((e) => e.actividad_id))
   const porDia = new Map(actividades.map((a) => [a.dia, a]))
   const diasHechos = new Set(actividades.filter((a) => hechas.has(a.id)).map((a) => a.dia))
   const dias = Array.from({ length: reto.duracion_dias }, (_, i) => i + 1)
-
-  async function unir() {
-    setUniendo(true)
-    try { await unirme(slug); navegar(`/retos/${slug}/hoy`) } catch (e) { toast.error(e.message); setUniendo(false) }
-  }
 
   return (
     <div>
@@ -39,8 +32,8 @@ export default function Reto({ slug, session }) {
 
       {!ins && (
         <div className="mt-8">
-          {reto.abierto
-            ? <button onClick={unir} disabled={uniendo} className="btn-press flex h-14 items-center gap-2 rounded-2xl bg-brand-deep px-8 font-medium text-white disabled:opacity-60">{uniendo && <Loader2 className="size-4 animate-spin" aria-hidden />}Unirme al reto</button>
+          {producto
+            ? <Enlace href={`/p/${producto.slug}`} className="btn-press inline-flex h-14 items-center gap-2 rounded-2xl bg-brand-deep px-8 font-medium text-white hover:bg-brand-deep/90">Ver cómo unirme <ArrowRight className="size-4" aria-hidden /></Enlace>
             : <p className="text-sm text-zinc-500">Este reto es por invitación.</p>}
         </div>
       )}

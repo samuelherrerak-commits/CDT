@@ -185,5 +185,90 @@ await falla('sin sesión NO se puede ejecutar admin_cambiar_rol', `select admin_
 await falla('sin iniciar sesión no se puede leer nada', `select * from retos`, /permission denied/)
 await falla('sin iniciar sesión no se puede leer perfiles', `select * from perfiles`, /permission denied/)
 
+
+console.log('— productos, landing y compras —')
+await admin()
+const COLS = 'id, slug, titulo, resumen, precio_centavos, moneda, beneficios, temario, publicado'
+await q(`update productos set instrucciones_pago = 'Pago móvil al 0412-0000000' where slug = 'reto-gratitud-2026'`)
+await q(`insert into productos (slug, titulo, reto_id, precio_centavos, moneda, publicado, instrucciones_pago) values ('taller-pago', 'Taller de pago', $1, 2500, 'USD', true, 'Zelle a pagos@mth.test')`, [RETO2])
+await q(`insert into productos (slug, titulo, precio_centavos, publicado) values ('borrador-oculto', 'Aún sin publicar', 1000, false)`)
+await q(`insert into productos (slug, titulo, reto_id, precio_centavos, publicado) values ('gratis-sin-contenido', 'Gratis sin contenido', null, 0, true)`)
+
+await anonimo()
+const vis = await q(`select slug from productos order by slug`)
+ok('sin sesión (landing): se ven los productos publicados', vis.map((r) => r.slug).join() === 'gratis-sin-contenido,reto-gratitud-2026,taller-pago')
+ok('sin sesión: el borrador NO se ve', !vis.some((r) => r.slug === 'borrador-oculto'))
+ok('sin sesión: se pueden pedir las columnas públicas (las de la tarjeta y la página)', await n(`select ${COLS} from productos`) === 3)
+await falla('sin sesión: las instrucciones de pago NO son públicas', `select instrucciones_pago from productos`, /permission denied/)
+await falla('sin sesión: reto_id tampoco', `select reto_id from productos`, /permission denied/)
+await falla('sin sesión: select * falla (hay que pedir columnas)', `select * from productos`, /permission denied/)
+await falla('sin sesión: no se leen pedidos', `select * from pedidos`, /permission denied/)
+await falla('sin sesión: no se puede crear un producto', `insert into productos (slug, titulo) values ('hack-anon', 'x')`, /permission denied/)
+await falla('sin sesión: no se puede pedir ni reclamar', `select crear_pedido('taller-pago', 'Zelle', 'ABC123')`, /permission denied/)
+await falla('sin sesión: no se puede reclamar_gratis', `select reclamar_gratis('reto-gratitud-2026')`, /permission denied/)
+
+await como(ID.nuevo)
+ok('con sesión: el borrador sigue oculto para un alumno', await n(`select 1 from productos where slug = 'borrador-oculto'`) === 0)
+ok('con sesión: ve las instrucciones de pago (las necesita para pagar)', (await q(`select instrucciones_pago from productos where slug = 'taller-pago'`))[0].instrucciones_pago.includes('Zelle'))
+await falla('alumno NO puede crear productos', `insert into productos (slug, titulo) values ('hack', 'x')`, /row-level security/)
+ok('alumno: cambiar un precio no afecta ninguna fila', (await db.query(`update productos set precio_centavos = 1 where slug = 'taller-pago'`)).affectedRows === 0)
+
+// gratis (Pablo es una cuenta nueva, sin inscripciones previas)
+const PABLO = '10000000-0000-0000-0000-000000000009'
+await admin(); await q(`insert into auth.users (id, email, raw_user_meta_data) values ($1, 'pablo@mail.com', '{"nombre":"Pablo"}')`, [PABLO])
+await como(PABLO)
+const insGratis = (await q(`select reclamar_gratis('reto-gratitud-2026') as id`))[0].id
+ok('producto gratis: la persona se une sola y queda inscrita (origen enlace)', (await q(`select origen, estado from inscripciones where id = $1`, [insGratis]))[0].origen === 'enlace')
+ok('producto gratis: repetir no duplica la inscripción', (await q(`select reclamar_gratis('reto-gratitud-2026') as id`))[0].id === insGratis)
+await falla('reclamar_gratis NO sirve para un producto de pago', `select reclamar_gratis('taller-pago')`, /no es gratuito/)
+await falla('reclamar_gratis falla si el producto aún no tiene contenido', `select reclamar_gratis('gratis-sin-contenido')`, /no tiene contenido/)
+await falla('reclamar_gratis falla con un producto oculto', `select reclamar_gratis('borrador-oculto')`, /no es gratuito o no está/)
+
+// pago
+await como(ID.luis)
+await falla('crear_pedido: producto gratis no necesita pago', `select crear_pedido('reto-gratitud-2026', 'Zelle', 'REF-1')`, /es gratis/)
+await falla('crear_pedido: falta la referencia', `select crear_pedido('taller-pago', 'Zelle', '')`, /referencia/)
+await falla('crear_pedido: producto oculto', `select crear_pedido('borrador-oculto', 'Zelle', 'REF-9')`, /no está disponible/)
+const ped = (await q(`select crear_pedido('taller-pago', 'Zelle', 'REF-100', 'desde mi banco') as id`))[0].id
+const mio = (await q(`select estado, monto_centavos, moneda from pedidos where id = $1`, [ped]))[0]
+ok('crear_pedido: queda pendiente con el monto del producto (25.00 USD), no el que diga el navegador', mio.estado === 'pendiente' && mio.monto_centavos === 2500 && mio.moneda === 'USD')
+await falla('no se puede tener dos pagos en revisión del mismo producto', `select crear_pedido('taller-pago', 'Zelle', 'REF-101')`, /en revisión/)
+ok('Luis ve su pedido', await n(`select 1 from pedidos`) === 1)
+await falla('Luis NO puede insertar pedidos directo', `insert into pedidos (producto_id, alumno_id, monto_centavos, moneda, metodo, referencia) select id, '${ID.luis}', 1, 'USD', 'x', 'yyy' from productos limit 1`, /permission denied/)
+await falla('Luis NO puede aprobarse a sí mismo (update directo)', `update pedidos set estado = 'aprobado' where id = '${ped}'`, /permission denied/)
+await falla('Luis NO puede ejecutar resolver_pedido', `select resolver_pedido('${ped}', true)`, /Solo el administrador/)
+ok('Luis, sin aprobación, NO tiene acceso al reto de pago', await n(`select 1 from inscripciones where reto_id = '${RETO2}' and alumno_id = '${ID.luis}'`) === 0)
+
+await como(ID.mia)
+ok('Mía NO ve el pedido de Luis', await n(`select 1 from pedidos`) === 0)
+await falla('la misma referencia de pago no se puede usar en otro pedido', `select crear_pedido('taller-pago', 'zelle', 'ref-100')`, /ya fue registrada/)
+
+await como(ID.coach)
+await falla('un profesor (no admin) NO resuelve pedidos', `select resolver_pedido('${ped}', true)`, /Solo el administrador/)
+ok('un profesor (no admin) NO ve los pagos', await n(`select 1 from pedidos`) === 0)
+
+await como(ID.admin)
+ok('el administrador ve los pedidos de todos', await n(`select 1 from pedidos`) === 1)
+ok('el administrador ve también los productos en borrador', await n(`select 1 from productos where slug = 'borrador-oculto'`) === 1)
+await q(`select resolver_pedido('${ped}', true)`)
+ok('aprobar: el pedido queda aprobado con quién y cuándo', (await q(`select estado, resuelto_por, resuelto_en is not null as c from pedidos where id = $1`, [ped]))[0].estado === 'aprobado')
+await admin()
+ok('aprobar: Luis queda inscrito en el reto del producto (origen pago)', (await q(`select origen, estado from inscripciones where reto_id = $1 and alumno_id = $2`, [RETO2, ID.luis]))[0].origen === 'pago')
+await como(ID.admin)
+await falla('un pedido resuelto no se puede resolver otra vez', `select resolver_pedido('${ped}', false)`, /ya fue resuelto/)
+await como(ID.luis)
+await falla('con acceso ya concedido no puede volver a comprar el mismo producto', `select crear_pedido('taller-pago', 'Zelle', 'REF-200')`, /Ya tienes este producto/)
+ok('con el acceso aprobado Luis ya lee las actividades de ese reto', await n(`select 1 from actividades where id = $1`, [ACT2]) === 1)
+
+await como(ID.mia)
+const ped2 = (await q(`select crear_pedido('taller-pago', 'Pago móvil', 'REF-300') as id`))[0].id
+await como(ID.admin)
+await q(`select resolver_pedido('${ped2}', false)`)
+ok('rechazar: no inscribe', (await q(`select estado from pedidos where id = $1`, [ped2]))[0].estado === 'rechazado')
+await admin()
+ok('rechazar: Mía sigue sin acceso al reto', await n(`select 1 from inscripciones where reto_id = '${RETO2}' and alumno_id = '${ID.mia}'`) === 0)
+await como(ID.mia)
+ok('tras un rechazo puede volver a intentarlo con otra referencia', !!(await q(`select crear_pedido('taller-pago', 'Pago móvil', 'REF-301') as id`))[0].id)
+
 console.log(fallos ? `\n${fallos} prueba(s) fallaron` : '\nTodas las pruebas pasaron')
 process.exit(fallos ? 1 : 0)

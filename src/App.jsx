@@ -12,7 +12,12 @@ import Admin from './components/admin/Admin'
 import Inicio from './classroom/Inicio'
 import Reto from './classroom/Reto'
 import Actividad from './classroom/Actividad'
+import Landing from './tienda/Landing'
+import Producto from './tienda/Producto'
+import Pedidos from './tienda/Pedidos'
+import MarcoPublico from './tienda/MarcoPublico'
 
+const PRODUCTO = /^\/p\/([a-z0-9-]+)\/?$/
 const RETO = /^\/retos\/([a-z0-9-]+)(?:\/(hoy)|\/dia\/(\d+))?\/?$/
 
 export default function App() {
@@ -23,6 +28,18 @@ export default function App() {
 
   // Los avisos push se asocian al correo de la persona (external_id de OneSignal).
   useEffect(() => { if (session?.email) identificarPush(session.email) }, [session?.email])
+
+  // Quien entra por una página privada o desde un producto vuelve ahí al terminar de iniciar sesión (también tras Google).
+  useEffect(() => {
+    if (cargando || session) return
+    if (ruta !== '/' && ruta !== '/entrar' && !PRODUCTO.test(ruta)) sessionStorage.setItem('mth:next', ruta + location.search)
+  }, [cargando, session, ruta])
+  useEffect(() => {
+    if (!session) return
+    const next = sessionStorage.getItem('mth:next')
+    if (next && (ruta === '/' || ruta === '/entrar')) { sessionStorage.removeItem('mth:next'); navegar(next, true) }
+    else if (ruta === '/entrar') navegar('/', true)
+  }, [session, ruta])
 
   // Enlaces antiguos (?registrar=1 / ?sueno=1 en la raíz) y avisos locales: llevan a la contabilidad del tiempo.
   useEffect(() => {
@@ -43,7 +60,14 @@ export default function App() {
   } else if (cargando) {
     vista = <p className="grid min-h-dvh place-items-center text-sm text-zinc-500">Cargando…</p>
   } else if (!session) {
-    vista = <Acceso />
+    const m = ruta.match(PRODUCTO)
+    vista = m ? <MarcoPublico><Producto slug={m[1]} session={null} /></MarcoPublico>
+      : ruta === '/' ? <Landing />
+      : <Acceso />
+  } else if (ruta.startsWith('/gestion/pedidos')) {
+    vista = <Shell session={session} onLogout={logout} ancho="max-w-4xl">{session.rol === 'admin' ? <Pedidos /> : <p className="text-sm text-zinc-600">Esta sección es solo para administradores.</p>}</Shell>
+  } else if (PRODUCTO.test(ruta)) {
+    vista = <Shell session={session} onLogout={logout} ancho="max-w-6xl"><Producto slug={ruta.match(PRODUCTO)[1]} session={session} /></Shell>
   } else if (ruta.startsWith('/admin')) {
     vista = !session.admin
       ? <Shell session={session} onLogout={logout}><p className="text-sm text-zinc-600">Esta sección es solo para el equipo del curso.</p></Shell>

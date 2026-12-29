@@ -1,4 +1,4 @@
-import { LayoutDashboard, LogOut } from 'lucide-react'
+import { LayoutDashboard, LogOut, Wallet } from 'lucide-react'
 import { Enlace } from '../lib/router'
 import { usePermisoAvisos } from '../hooks/usePermisoAvisos'
 import ReminderBanner from './ReminderBanner'
@@ -15,6 +15,11 @@ export default function Shell({ session, onLogout, children, ancho = 'max-w-5xl'
         </Enlace>
         <div className="flex items-center gap-1">
           <span className="hidden text-sm text-zinc-500 sm:inline">Hola, <span className="font-medium text-zinc-900">{session.name.split(' ')[0]}</span></span>
+          {session.rol === 'admin' && (
+            <Enlace href="/gestion/pedidos" className="btn-press flex items-center gap-2 rounded-full px-3.5 py-2 text-sm text-zinc-700 hover:bg-zinc-200">
+              <Wallet className="size-4" aria-hidden /><span className="hidden sm:inline">Pagos</span><span className="sr-only sm:hidden">Pagos</span>
+            </Enlace>
+          )}
           {session.admin && (
             <Enlace href="/admin" className="btn-press flex items-center gap-2 rounded-full px-3.5 py-2 text-sm text-zinc-700 hover:bg-zinc-200">
               <LayoutDashboard className="size-4" aria-hidden /><span className="hidden sm:inline">Panel del profesor</span><span className="sm:hidden">Panel</span>

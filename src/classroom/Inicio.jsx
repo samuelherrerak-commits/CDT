@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, Megaphone, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
-import { cargarInicio, unirme } from './datos'
-import { Enlace, navegar } from '../lib/router'
+import { ArrowRight, Megaphone, Wallet } from 'lucide-react'
+import { cargarInicio } from './datos'
+import { contarPendientes } from '../tienda/datos'
+import TarjetaProducto from '../tienda/TarjetaProducto'
+import { Enlace } from '../lib/router'
 import { readLocal, writeLocal } from '../lib/api'
 import { NOMBRE } from '../marca'
 
@@ -35,7 +36,7 @@ export default function Inicio({ session }) {
   const llave = `mth:inicio:${session.id}`
   const [datos, setDatos] = useState(() => readLocal(llave, null))
   const [error, setError] = useState('')
-  const [uniendo, setUniendo] = useState('')
+  const [porRevisar, setPorRevisar] = useState(0)
 
   const cargar = useCallback(async () => {
     try { const d = await cargarInicio(session.id); setDatos(d); setError(''); writeLocal(llave, d) }
@@ -48,11 +49,7 @@ export default function Inicio({ session }) {
     return () => document.removeEventListener('visibilitychange', f)
   }, [cargar])
 
-  async function unir(slug) {
-    setUniendo(slug)
-    try { await unirme(slug); navegar(`/retos/${slug}/hoy`) }
-    catch (e) { toast.error(e.message); setUniendo('') }
-  }
+  useEffect(() => { if (session.rol === 'admin') contarPendientes().then(setPorRevisar).catch(() => {}) }, [session.rol])
 
   const pendiente = datos?.misRetos.find((r) => r.hoy && !r.hoyHecha)
   return (
@@ -60,6 +57,11 @@ export default function Inicio({ session }) {
       <h1 className="text-4xl font-medium sm:text-5xl">Hola, {session.name.split(' ')[0]}</h1>
       <p className="mt-2 text-[17px] text-zinc-500">Tu lugar en {NOMBRE}.</p>
       {error && !datos && <p role="alert" className="mt-6 max-w-prose text-sm text-brand-deep">No se pudo cargar: {error}</p>}
+      {porRevisar > 0 && (
+        <Enlace href="/gestion/pedidos" className="btn-press mt-6 flex max-w-xl items-center gap-3 rounded-2xl bg-ochre/25 px-5 py-4 text-[15px] hover:bg-ochre/35">
+          <Wallet className="size-5 shrink-0" aria-hidden /><span className="flex-1"><span className="font-medium">{porRevisar} {porRevisar === 1 ? 'pago' : 'pagos'} por revisar</span> · da acceso a quien ya pagó</span><ArrowRight className="size-4" aria-hidden />
+        </Enlace>
+      )}
 
       {pendiente && (
         <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease }} className="mt-8" aria-labelledby="hoy">
@@ -77,7 +79,7 @@ export default function Inicio({ session }) {
           <section aria-labelledby="mis">
             <h2 id="mis" className="text-2xl font-medium">Mis retos</h2>
             {!datos && !error && <p className="mt-4 text-sm text-zinc-500">Cargando…</p>}
-            {datos && datos.misRetos.length === 0 && <p className="mt-4 max-w-prose text-sm leading-relaxed text-zinc-500">Todavía no estás en ningún reto.{datos.disponibles.some((r) => r.abierto) ? ' Únete a uno aquí abajo.' : ''}</p>}
+            {datos && datos.misRetos.length === 0 && <p className="mt-4 max-w-prose text-sm leading-relaxed text-zinc-500">Todavía no estás en ningún reto.{datos.tienda.length > 0 ? ' Elige uno en “Más de MTH”.' : ''}</p>}
             <ul className="mt-3 divide-y divide-zinc-300 border-y border-zinc-300">
               {datos?.misRetos.map((r) => (
                 <li key={r.id}>
@@ -94,22 +96,12 @@ export default function Inicio({ session }) {
             </ul>
           </section>
 
-          {datos && datos.disponibles.length > 0 && (
-            <section aria-labelledby="disp">
-              <h2 id="disp" className="text-2xl font-medium">Retos disponibles</h2>
-              <ul className="mt-3 divide-y divide-zinc-300 border-y border-zinc-300">
-                {datos.disponibles.map((r) => (
-                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-4 py-6">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-2xl font-medium" style={{ fontFamily: 'var(--font-display)' }}>{r.titulo}</p>
-                      {r.subtitulo && <p className="mt-1 text-[15px] text-zinc-600">{r.subtitulo}</p>}
-                    </div>
-                    {r.abierto
-                      ? <button onClick={() => unir(r.slug)} disabled={!!uniendo} className="btn-press flex h-11 items-center gap-2 rounded-xl bg-brand-deep px-5 text-sm font-medium text-white disabled:opacity-60">{uniendo === r.slug && <Loader2 className="size-4 animate-spin" aria-hidden />}Unirme</button>
-                      : <span className="text-sm text-zinc-500">Por invitación</span>}
-                  </li>
-                ))}
-              </ul>
+          {datos && datos.tienda.length > 0 && (
+            <section aria-labelledby="mas">
+              <h2 id="mas" className="text-2xl font-medium">Más de MTH</h2>
+              <div className="mt-5 grid gap-x-6 gap-y-10 sm:grid-cols-2">
+                {datos.tienda.map((p) => <TarjetaProducto key={p.id} producto={p} />)}
+              </div>
             </section>
           )}
 

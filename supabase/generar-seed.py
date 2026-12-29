@@ -24,6 +24,18 @@ for x in d['dias']:
         "insert into actividades (reto_id, etapa_id, dia, titulo, consigna, estado, medios, pasos) "
         f"select r.id, e.id, {x['n']}, {q(x['titulo'])}, {q(x['consigna'])}, 'publicada', {jb(medios)}, {jb(pasos)} "
         f"from retos r join etapas e on e.reto_id = r.id and e.orden = {x['etapa']} where r.slug = {q(d['id'])};")
+# El reto también es un producto del catálogo. Precio 0 = gratis hasta que MTH decida; el temario es público (sin el contenido de los días).
+beneficios = [
+    f"Una actividad guiada cada día, durante {d['duracionDias']} días",
+    f"Tus {d['reglas']['bendicionesPorDia']} bendiciones al amanecer y la piedra mágica antes de dormir",
+    'Tres etapas: contar las bendiciones, agradecer por adelantado y dar con gratitud',
+    'Un resumen al terminar cada día y tu avance a la vista',
+]
+temario = [{'titulo': e['titulo'], 'detalle': e['objetivo'], 'dias': f"Días {e['desde']} a {e['hasta']}"} for e in d['etapas']]
+out.append(
+    "insert into productos (slug, tipo, titulo, resumen, descripcion, reto_id, precio_centavos, moneda, color, beneficios, temario, publicado, destacado, orden) "
+    f"select 'reto-gratitud-2026', 'reto', {q(d['titulo'])}, {q(d['subtitulo'])}, {q(d['descripcion'])}, id, 0, 'USD', 'brand', {jb(beneficios)}, {jb(temario)}, true, true, 1 "
+    f"from retos where slug = {q(d['id'])};")
 out.append('commit;')
 (raiz / 'supabase' / 'seed.sql').write_text('\n'.join(out) + '\n', encoding='utf8')
 print('seed.sql:', sum(1 for l in out if l.startswith('insert into actividades')), 'actividades,', len(d['etapas']), 'etapas')

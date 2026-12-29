@@ -35,6 +35,16 @@ Decisiones tomadas (se pueden cambiar): cada persona empieza el reto en **su** f
 - `invitados` no tiene permisos para nadie desde internet (solo el servidor la lee). Los datos reales no están en el repositorio.
 - **Unirse a un reto:** `retos.abierto = true` deja que cualquier persona con cuenta se una (`unirme_al_reto`); la inscripción empieza ese mismo día. Si es `false`, solo el administrador o el profesor del reto inscriben.
 
+## Productos, landing y pagos
+- **Producto** = lo que aparece en la landing y se compra o se regala. Cada uno desbloquea un reto (`productos.reto_id`). Se publican con `publicado = true`.
+- **Visitantes (sin sesión)** solo leen las columnas públicas: título, resumen, descripción, precio, beneficios y temario. Las instrucciones de pago y el `reto_id` solo las ve quien ya inició sesión.
+- **Gratis** (`precio_centavos = 0`): la persona toca "Unirme gratis" (`reclamar_gratis`) y queda inscrita.
+- **De pago:** la persona paga por fuera (pago móvil, Zelle, transferencia…), reporta método y referencia (`crear_pedido`) y queda **pendiente**. El **monto lo fija el servidor** a partir del producto; el navegador nunca envía un precio. Una referencia no se puede usar dos veces.
+- **Aprobación:** solo el rol `admin` (no el profesor) resuelve pedidos (`resolver_pedido`) desde `/gestion/pedidos`. Aprobar inscribe a la persona; rechazar le permite intentarlo de nuevo.
+- **Editar el catálogo** hoy es por SQL o el editor de tablas de Supabase (`productos`): precio, `instrucciones_pago`, `portada_url`, `publicado`. Falta una pantalla para hacerlo desde el sitio.
+- `retos.abierto` quedó cerrado: ya no se entra a un reto directamente, solo a través de un producto.
+- Para integrar una pasarela de pago (Stripe, PayPal, etc.) un webhook en una Edge Function debe llamar a la misma lógica de `resolver_pedido` al confirmarse el cobro.
+
 ## Lo que falta
 - Almacenamiento (Storage) para audios, imágenes y PDFs de las consignas y para las evidencias.
 - Avisos con OneSignal desde Edge Functions y recordatorios programados (`pg_cron`). La clave de OneSignal irá como secreto de la función, nunca en el repositorio.
