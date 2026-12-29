@@ -23,8 +23,12 @@ Reglas de seguridad que cubren las pruebas:
 
 Decisiones tomadas (se pueden cambiar): cada persona empieza el reto en **su** fecha de inscripción (`modo_inicio = individual`), con la opción de cohorte con fecha fija. El día se desbloquea a las 00:00; `hora_publicacion` solo sirve para los avisos. Un reto terminado sigue siendo visible (el día se queda en el último).
 
+## Estado
+- **Proyecto creado y con el esquema aplicado:** `MTH` (`lksavsafgkvkjelkseqa`, región us-east-1, cuenta de Supabase propia de MTH). Tiene el Reto de la Gratitud cargado.
+- Verificado en el servidor real: sin sesión no se lee ninguna tabla ni se llaman las funciones internas; una cuenta sin inscripción ve el reto en el catálogo pero 0 actividades.
+- **Latido:** `apps-script/Latido.gs` llama una vez al día a `latido()` para que el plan gratuito no pause el proyecto (se pausa tras 7 días sin actividad).
+
 ## Lo que falta
-- Aplicar las migraciones en el proyecto de Supabase de MTH (todavía no existe).
 - Almacenamiento (Storage) para audios, imágenes y PDFs de las consignas y para las evidencias.
 - Avisos con OneSignal desde Edge Functions y recordatorios programados (`pg_cron`). La clave de OneSignal irá como secreto de la función, nunca en el repositorio.
 - Inscripción por enlace o código (una función que valide el código y cree la inscripción).

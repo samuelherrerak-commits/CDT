@@ -255,3 +255,16 @@ create policy anuncios_escribir on anuncios for all to authenticated
 
 create policy eventos_crear on eventos for insert to authenticated with check (usuario_id = auth.uid());
 create policy eventos_ver on eventos for select to authenticated using (es_admin());
+
+-- ---------- permisos de las funciones ----------
+-- Por defecto Postgres deja ejecutar cualquier función a todo el mundo; aquí solo a quien inició sesión.
+revoke execute on all functions in schema public from public, anon;
+grant execute on function rol_actual(), es_admin(), es_coach(uuid), dia_actual(uuid), esta_inscrita(uuid), puede_ver_dia(uuid, int),
+  admin_cambiar_rol(uuid, rol_usuario), admin_activar(uuid, boolean), comentar_entrega(uuid, text) to authenticated;
+
+-- ---------- latido ----------
+-- Consulta mínima que se puede llamar sin sesión (un Apps Script la usa una vez al día) para que el proyecto
+-- gratuito no se pause por inactividad. Solo devuelve la hora del servidor.
+create function latido() returns timestamptz language sql stable as $$ select now() $$;
+revoke execute on function latido() from public;
+grant execute on function latido() to anon, authenticated;

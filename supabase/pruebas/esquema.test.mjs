@@ -147,6 +147,9 @@ await falla('un reto por cohorte exige fecha fija', `insert into retos (slug, ti
 
 console.log('— sin sesión —')
 await anonimo()
+ok('sin sesión sí se puede llamar a latido() (devuelve la hora)', (await q(`select latido() as t`))[0].t instanceof Date)
+await falla('sin sesión NO se pueden ejecutar las funciones internas', `select rol_actual()`, /permission denied/)
+await falla('sin sesión NO se puede ejecutar admin_cambiar_rol', `select admin_cambiar_rol('${ID.ana}', 'admin')`, /permission denied/)
 await falla('sin iniciar sesión no se puede leer nada', `select * from retos`, /permission denied/)
 await falla('sin iniciar sesión no se puede leer perfiles', `select * from perfiles`, /permission denied/)
 
