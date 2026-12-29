@@ -11,3 +11,6 @@ El reto de ejemplo es el **Reto de la Gratitud 2026**. Sus datos están en `reto
 - Las imágenes y los audios del chat no estaban en el archivo: aparecen como espacios reservados.
 
 Para regenerar el HTML después de editar `fuente/portal.html` o `reto-gratitud.json`: `python3 maqueta/construir.py` (necesita `npm ci` hecho, por las fuentes).
+
+## Propuestas de landing (`landing-mth.html`)
+Tres diseños alternativos para la página pública de MTH, en un solo archivo que se abre con doble clic. Arriba se cambia entre **A · Aurora** (oscura, brillo naranja, tipografía enorme), **B · Bento** (clara, tarjetas de distintos tamaños) y **C · Aula amable** (cálida y redondeada), y entre computador y teléfono. Las fotos son espacios reservados y "Ejemplo" marca productos de muestra. Se regenera con `python3 maqueta/construir.py` desde `maqueta/fuente/landing.html`.

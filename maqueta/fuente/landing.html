@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Propuestas de landing · Centro MTH</title>
+<style>
+@font-face { font-family: 'Jost'; src: url(data:font/woff2;base64,__JOST__) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Inter'; src: url(data:font/woff2;base64,__INTER__) format('woff2'); font-weight: 100 900; }
+:root { --paper:#F6F1E8; --card:#FBF8F2; --soft:#EFE8DB; --line:#E0D7C6; --ink:#1A1A1A; --ink2:#4D4D4D; --muted:#6B645A; --brand:#E8471F; --deep:#C5360F; --tint:#F6E2D7; --ochre:#D9A441; --teal:#3F7F86; --dusk:#5F6B8A; --ease:cubic-bezier(.23,1,.32,1); }
+* { box-sizing: border-box; margin: 0; }
+html { color-scheme: light; }
+body { font-family: 'Inter', system-ui, sans-serif; background: #E4DCCB; color: var(--ink); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
+button, a { font: inherit; color: inherit; cursor: pointer; }
+button { border: 0; background: none; }
+a { text-decoration: none; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, .jost { font-family: 'Jost', sans-serif; font-weight: 500; letter-spacing: -.015em; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+.press { transition: transform 160ms var(--ease), background-color 160ms, opacity 160ms, box-shadow 200ms; }
+.press:active { transform: scale(.97); }
+svg.i { width: 1em; height: 1em; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+[hidden] { display: none !important; }
+
+/* ---- barra de la maqueta (no es parte del sitio) ---- */
+.barra { position: sticky; top: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 10px 20px; background: #1A1A1A; color: #F6F1E8; font-size: 13px; }
+.barra b { font-family: 'Jost'; font-weight: 500; font-size: 15px; margin-right: 4px; }
+.barra .grupo { display: flex; align-items: center; gap: 6px; }
+.barra .grupo > span { opacity: .6; margin-right: 2px; }
+.seg { display: inline-flex; background: #34302B; border-radius: 999px; padding: 3px; }
+.seg button { padding: 5px 13px; border-radius: 999px; color: #CFC7B8; font-size: 13px; }
+.seg button[aria-pressed=true] { background: #F6F1E8; color: #1A1A1A; }
+.barra .nota { margin-left: auto; color: #D9A441; }
+.escenario { display: flex; justify-content: center; padding: 26px 16px 60px; }
+.disp { width: 100%; transition: max-width 350ms var(--ease); }
+.disp.pc { max-width: 1240px; } .disp.tel { max-width: 410px; }
+.marco { background: var(--paper); border-radius: 14px; box-shadow: 0 30px 70px rgba(26,26,26,.18), 0 0 0 1px rgba(26,26,26,.1); overflow: hidden; }
+.disp.tel .marco { border-radius: 46px; border: 10px solid #14120F; box-shadow: 0 30px 70px rgba(26,26,26,.25); }
+.url { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #D9D0BF; font-size: 12.5px; color: #4D4D4D; }
+.url i { display: flex; gap: 6px; } .url i s { width: 10px; height: 10px; border-radius: 50%; background: #B7AFA3; display: block; }
+.url span { flex: 1; text-align: center; background: #EFE8DB; border-radius: 999px; padding: 4px 12px; max-width: 520px; margin: 0 auto; }
+.disp.tel .url { display: none; }
+.pantalla { container-type: inline-size; container-name: p; }
+.disp.tel .pantalla { height: min(780px, calc(100dvh - 130px)); overflow-y: auto; scrollbar-width: thin; }
+
+/* ---- piezas compartidas ---- */
+.foto { position: relative; display: grid; place-items: center; text-align: center; overflow: hidden; color: rgba(26,26,26,.55); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600;
+  background: repeating-linear-gradient(135deg, rgba(26,26,26,.05) 0 10px, rgba(26,26,26,.09) 10px 20px), #E7DECD; }
+.foto span { padding: 6px 12px; background: rgba(251,248,242,.85); border-radius: 999px; }
+.ej { display: inline-block; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: rgba(26,26,26,.08); }
+.prop { min-height: 600px; }
+
+/* ====================================================================
+   A · AURORA  (oscura, brillo naranja, tipografía enorme)
+   ==================================================================== */
+.A { background: #0F0D0B; color: #F6F1E8; position: relative; overflow: hidden; font-family: 'Inter', sans-serif; }
+.A h1, .A h2, .A h3 { font-family: 'Jost'; font-weight: 500; }
+.A .top { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; }
+.A .logo { background: var(--paper); border-radius: 14px; padding: 2px 8px; } .A .logo img { height: 40px; }
+.A .nav { display: none; gap: 30px; font-size: 14px; color: #CFC7B8; }
+.A .pill { display: inline-flex; align-items: center; gap: 12px; height: 46px; padding: 0 8px 0 22px; border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 500; font-size: 15px; }
+.A .pill b { width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-size: 15px; }
+.A .pill.g { background: rgba(246,241,232,.1); color: var(--paper); padding: 0 22px; box-shadow: inset 0 0 0 1px rgba(246,241,232,.18); }
+.A .hero { position: relative; padding: 28px 20px 0; min-height: 600px; }
+.A .orb { position: absolute; border-radius: 50%; filter: blur(46px); pointer-events: none; }
+.A .o1 { width: 90cqw; height: 90cqw; right: -30cqw; top: -14cqw; background: radial-gradient(circle at 40% 40%, #FF7A3D 0%, #E8471F 38%, rgba(197,54,15,.5) 62%, transparent 72%); }
+.A .o2 { width: 50cqw; height: 50cqw; right: 10cqw; top: 38cqw; background: radial-gradient(circle, rgba(232,71,31,.55), transparent 70%); }
+.A .eyebrow { position: relative; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #FFB394; font-weight: 600; }
+.A h1 { position: relative; margin: 16px 0 18px; font-size: clamp(42px, 11.5cqw, 118px); line-height: .94; letter-spacing: -.035em; font-weight: 500; text-wrap: balance; }
+.A .lead { position: relative; max-width: 30em; color: #D8D0C1; font-size: 16.5px; line-height: 1.55; }
+.A .ctas { position: relative; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.A .vidrio { position: relative; margin-top: 34px; max-width: 360px; padding: 18px; border-radius: 24px; background: rgba(246,241,232,.09); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(246,241,232,.16); }
+.A .vidrio small { color: #CFC7B8; font-size: 12px; } .A .vidrio h3 { margin: 4px 0 12px; font-size: 21px; line-height: 1.15; }
+.A .vidrio ul { padding: 0; }
+.A .vidrio li { list-style: none; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px; background: rgba(15,13,11,.45); font-size: 14px; margin-top: 6px; }
+.A .vidrio li i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); font-size: 12px; color: #fff; } .A .vidrio li i.no { background: none; box-shadow: inset 0 0 0 1.5px #8A8174; }
+.A .gigante { position: relative; z-index: 2; margin: 30px -2cqw -3cqw; font-family: 'Jost'; font-weight: 600; font-size: 38cqw; line-height: .78; letter-spacing: -.045em; height: 30cqw; overflow: hidden; color: var(--paper); text-align: center; user-select: none; }
+.A section { position: relative; padding: 64px 20px 0; }
+.A h2 { font-size: clamp(30px, 5.4cqw, 54px); line-height: 1.02; letter-spacing: -.025em; text-wrap: balance; }
+.A .lista { margin-top: 30px; border-top: 1px solid rgba(246,241,232,.18); }
+.A .fila { border-bottom: 1px solid rgba(246,241,232,.18); }
+.A .fila > button { width: 100%; display: grid; grid-template-columns: 34px 1fr auto 40px; align-items: center; gap: 12px; padding: 22px 0; text-align: left; }
+.A .fila .n { font-size: 13px; color: #A39A8A; } .A .fila .t { font-family: 'Jost'; font-size: clamp(22px, 4.2cqw, 40px); letter-spacing: -.02em; line-height: 1.05; }
+.A .fila .p { font-size: 14px; color: #D8D0C1; } .A .fila .f { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(246,241,232,.1); transition: transform 300ms var(--ease), background-color 200ms; }
+.A .fila[data-abierta=true] .f { background: var(--paper); color: var(--ink); transform: rotate(45deg); }
+.A .cuerpo { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 350ms var(--ease); } .A .fila[data-abierta=true] .cuerpo { grid-template-rows: 1fr; }
+.A .cuerpo > div { overflow: hidden; } .A .cuerpo p { padding: 0 0 6px 46px; max-width: 40em; color: #D8D0C1; line-height: 1.6; font-size: 15.5px; }
+.A .cuerpo .pill { margin: 14px 0 24px 46px; }
+.A .stats { display: grid; gap: 12px; margin-top: 30px; }
+.A .stat { position: relative; overflow: hidden; border-radius: 26px; padding: 22px; min-height: 190px; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(120% 90% at 100% 0%, #E8471F, #7A1D07 55%, #1A0F0B); }
+.A .stat:nth-child(2) { background: var(--paper); color: var(--ink); } .A .stat:nth-child(3) { background: radial-gradient(120% 90% at 0% 100%, #D9A441, #8A4A12 50%, #1A0F0B); }
+.A .stat b { font-family: 'Jost'; font-weight: 500; font-size: clamp(54px, 9cqw, 88px); letter-spacing: -.04em; line-height: .9; } .A .stat p { font-size: 14px; line-height: 1.45; max-width: 24ch; opacity: .92; }
+.A .pasos li { list-style: none; display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 22px 0; border-bottom: 1px solid rgba(246,241,232,.18); }
+.A .pasos li:first-child { border-top: 1px solid rgba(246,241,232,.18); } .A .pasos h3 { font-size: clamp(22px, 3.6cqw, 34px); } .A .pasos p { margin-top: 6px; color: #D8D0C1; line-height: 1.55; font-size: 15px; max-width: 38em; }
+.A .cierre { margin: 70px 20px 0; border-radius: 30px; padding: 40px 24px; background: radial-gradient(90% 120% at 90% 100%, #E8471F, #5A1604 60%, #140B08); }
+.A .cierre h2 { max-width: 14ch; } .A .cierre .ctas { margin-top: 22px; }
+.A footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 40px 20px 28px; color: #A39A8A; font-size: 13px; }
+
+@container p (min-width: 760px) {
+  .A .nav { display: flex; } .A .top, .A .hero, .A section { padding-left: 48px; padding-right: 48px; } .A .top { padding-top: 22px; padding-bottom: 22px; } .A .logo img { height: 46px; }
+  .A .hero { padding-top: 56px; min-height: 760px; } .A .vidrio { position: absolute; right: 48px; top: 140px; margin: 0; width: 340px; }
+  .A .gigante { font-size: 31cqw; height: 24cqw; margin-bottom: 0; }
+  .A .fila > button { grid-template-columns: 70px 1fr auto 48px; padding: 30px 0; } .A .cuerpo p { padding-left: 82px; } .A .cuerpo .pill { margin-left: 82px; }
+  .A .stats { grid-template-columns: repeat(3, 1fr); } .A .stat { min-height: 260px; padding: 28px; }
+  .A .pasos li { grid-template-columns: 70px 1fr 1.1fr; gap: 24px; align-items: start; } .A .pasos p { margin: 0; }
+  .A .cierre { margin: 90px 48px 0; padding: 70px 56px; } .A footer { padding: 56px 48px 36px; }
+}
+
+/* ====================================================================
+   B · BENTO EDITORIAL  (clara, naranja y negro, tarjetas de distinto tamaño)
+   ==================================================================== */
+.B { background: #F2EEE8; font-family: 'Inter', sans-serif; padding-bottom: 28px; }
+.B h1, .B h2, .B h3 { font-family: 'Inter'; font-weight: 800; letter-spacing: -.04em; }
+.B .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; }
+.B .top img { height: 48px; margin-left: -4px; } .B .nav { display: none; gap: 30px; font-size: 14px; color: var(--ink2); font-weight: 500; }
+.B .burger { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 1px rgba(26,26,26,.08); font-size: 18px; }
+.B .btn { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 600; font-size: 15px; } .B .btn:hover { background: var(--deep); }
+.B .btn.k { background: var(--ink); } .B .btn.l { background: #fff; color: var(--ink); }
+.B .wrap { padding: 0 12px; display: grid; gap: 12px; }
+.B .tile { border-radius: 28px; padding: 22px; position: relative; overflow: hidden; background: #fff; }
+.B .hero { display: grid; gap: 12px; padding: 0 12px; }
+.B .hero .txt { padding: 26px 10px 14px; } .B .tag { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--ink2); } .B .tag s { width: 26px; height: 1.5px; background: var(--ink2); }
+.B h1 { margin: 16px 0 14px; font-size: clamp(46px, 10.5cqw, 112px); line-height: .92; text-wrap: balance; } .B h1 em { font-style: normal; color: var(--brand); }
+.B .lead { color: var(--ink2); font-size: 16.5px; line-height: 1.5; max-width: 26em; margin-bottom: 22px; }
+.B .vis { min-height: 380px; background: linear-gradient(160deg, #FF6B2E 0%, #E8471F 45%, #B53010 100%); border-radius: 30px; position: relative; overflow: hidden; }
+.B .vis::before { content: ''; position: absolute; width: 130%; height: 80%; left: -15%; bottom: -35%; background: #1A1A1A; border-radius: 50%; }
+.B .vis::after { content: ''; position: absolute; width: 60%; height: 50%; right: -18%; top: -14%; background: rgba(255,255,255,.2); border-radius: 50%; }
+.B .vis .foto { position: absolute; inset: 14% 14% 0 14%; border-radius: 200px 200px 0 0; background: repeating-linear-gradient(135deg, rgba(255,255,255,.1) 0 10px, rgba(255,255,255,.18) 10px 20px), rgba(26,26,26,.25); color: rgba(255,255,255,.8); z-index: 1; } .B .vis .foto span { background: rgba(26,26,26,.5); color: #fff; }
+.B .chip { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 18px; background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.B .chip .pl { width: 42px; height: 42px; border-radius: 12px; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 16px; } .B .chip b { display: block; font-size: 14px; font-weight: 700; } .B .chip small { color: var(--muted); font-size: 12px; }
+.B .enfoque { display: grid; gap: 18px; } .B .enfoque li { list-style: none; display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 15.5px; } .B .enfoque li i { width: 44px; height: 44px; border-radius: 14px; background: var(--tint); color: var(--deep); display: grid; place-items: center; font-size: 20px; }
+.B .num { display: flex; align-items: baseline; gap: 12px; margin-top: 8px; } .B .num b { font-size: 64px; font-weight: 800; letter-spacing: -.05em; line-height: .9; } .B .num span { color: var(--muted); font-size: 14px; max-width: 22ch; line-height: 1.3; }
+.B .tit { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 34px 14px 12px; } .B .tit h2 { font-size: clamp(26px, 4.4cqw, 44px); } .B .tit a { font-size: 13.5px; font-weight: 600; color: var(--ink2); display: flex; align-items: center; gap: 6px; }
+.B .prods { display: grid; gap: 12px; padding: 0 12px; }
+.B .pr { border-radius: 28px; padding: 22px; min-height: 280px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+.B .pr .cat { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.22); backdrop-filter: blur(6px); }
+.B .pr h3 { font-size: 26px; line-height: 1.02; max-width: 12ch; } .B .pr .pie { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; } .B .pr .pie p { font-size: 13.5px; opacity: .85; margin-top: 6px; max-width: 24ch; line-height: 1.35; }
+.B .pr .ir { width: 40px; height: 40px; border-radius: 50%; background: rgba(26,26,26,.9); color: #fff; display: grid; place-items: center; flex: none; }
+.B .pr.o { background: linear-gradient(150deg, #FF6B2E, #D23A12); color: #fff; } .B .pr.k { background: #1A1A1A; color: #fff; } .B .pr.g { background: #E4DED4; } .B .pr.w { background: #fff; }
+.B .pr.o::after { content: ''; position: absolute; width: 70%; aspect-ratio: 1; right: -25%; top: -20%; border-radius: 50%; background: rgba(255,255,255,.16); }
+.B .pr.k::after { content: ''; position: absolute; width: 60%; aspect-ratio: 1; right: -20%; top: -10%; border-radius: 50%; background: radial-gradient(circle, rgba(232,71,31,.7), transparent 70%); }
+.B .pr .precio { font-weight: 800; font-size: 20px; letter-spacing: -.02em; }
+.B .info { display: grid; gap: 12px; padding: 12px 12px 0; } .B .info .tile { min-height: 200px; display: flex; flex-direction: column; justify-content: space-between; } .B .info .pt { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); } .B .info .pt s { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+.B .info h3 { font-size: 24px; line-height: 1.05; margin-bottom: 8px; } .B .info p { color: var(--ink2); font-size: 14.5px; line-height: 1.5; } .B .info .tile.k { background: #1A1A1A; color: #fff; } .B .info .tile.k p, .B .info .tile.k .pt { color: #CFC7B8; }
+.B .info .go { width: 42px; height: 42px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; margin-top: 18px; } .B .info .k .go { background: #fff; color: var(--ink); }
+.B .fin { margin: 12px 12px 0; border-radius: 30px; background: #1A1A1A; color: #fff; padding: 30px 24px; position: relative; overflow: hidden; display: grid; gap: 22px; }
+.B .fin::before { content: ''; position: absolute; width: 90%; aspect-ratio: 1; right: -35%; bottom: -60%; border-radius: 50%; background: radial-gradient(circle, #E8471F, rgba(232,71,31,.0) 68%); }
+.B .fin h2 { font-size: clamp(32px, 6cqw, 60px); line-height: .98; max-width: 12ch; position: relative; } .B .fin .btn { position: relative; align-self: start; }
+.B footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 26px 20px 4px; color: var(--muted); font-size: 13px; }
+
+@container p (min-width: 760px) {
+  .B .top { padding: 18px 28px; } .B .nav { display: flex; } .B .burger { display: none; } .B .top img { height: 54px; }
+  .B .hero { grid-template-columns: 1.1fr 1fr; padding: 0 20px; gap: 16px; } .B .hero .txt { padding: 60px 24px 40px; } .B .vis { min-height: 600px; }
+  .B .wrap { padding: 0 20px; gap: 16px; grid-template-columns: 1.35fr 1fr; } .B .tile { padding: 32px; }
+  .B .tit { padding: 56px 28px 16px; } .B .prods { padding: 0 20px; gap: 16px; grid-template-columns: 1.25fr 1fr 1fr; } .B .pr { min-height: 380px; padding: 28px; } .B .pr h3 { font-size: 32px; }
+  .B .pr.w, .B .pr.g { grid-column: auto; }
+  .B .info { padding: 16px 20px 0; grid-template-columns: 1fr 1.3fr 1fr; gap: 16px; } .B .info .tile { min-height: 240px; }
+  .B .fin { margin: 16px 20px 0; padding: 60px; grid-template-columns: 1.4fr 1fr; align-items: end; } .B .fin .btn { justify-self: end; }
+  .B footer { padding: 32px 32px 6px; }
+}
+
+/* ====================================================================
+   C · AULA AMABLE  (cálida, redondeada, para que cualquiera se sienta invitado)
+   ==================================================================== */
+.C { background: #FBF8F2; font-family: 'Inter', sans-serif; position: relative; overflow: hidden; }
+.C h1, .C h2, .C h3 { font-family: 'Jost'; font-weight: 500; }
+.C .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; pointer-events: none; }
+.C .b1 { width: 60cqw; height: 60cqw; background: var(--tint); right: -20cqw; top: -10cqw; } .C .b2 { width: 40cqw; height: 40cqw; background: #F3E3BD; left: -15cqw; top: 70cqw; } .C .b3 { width: 50cqw; height: 50cqw; background: #CFE2E3; right: -15cqw; top: 190cqw; }
+.C .top { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; } .C .top img { height: 50px; margin-left: -4px; }
+.C .nav { display: none; gap: 28px; font-size: 14.5px; color: var(--ink2); }
+.C .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 26px; border-radius: 16px; background: var(--deep); color: #fff; font-weight: 600; font-size: 15px; } .C .btn:hover { background: #A82E0B; }
+.C .btn.o { background: transparent; color: var(--deep); box-shadow: inset 0 0 0 1.5px var(--deep); } .C .btn.s { height: 42px; padding: 0 20px; border-radius: 12px; font-size: 14px; }
+.C .hero { position: relative; display: grid; gap: 30px; padding: 22px 18px 54px; }
+.C .hero h1 { font-size: clamp(40px, 8.6cqw, 78px); line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; } .C .hero h1 em { font-style: normal; color: var(--brand); }
+.C .hero p { margin: 16px 0 24px; color: var(--ink2); font-size: 17px; line-height: 1.55; max-width: 28em; } .C .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+.C .arco { position: relative; justify-self: center; width: min(100%, 420px); aspect-ratio: 1; } .C .arco .marco-a { position: absolute; inset: 0; border-radius: 999px 999px 40px 40px; border: 2px dashed var(--brand); padding: 12px; }
+.C .arco .foto { width: 100%; height: 100%; border-radius: 999px 999px 30px 30px; background: repeating-linear-gradient(135deg, rgba(232,71,31,.08) 0 10px, rgba(232,71,31,.14) 10px 20px), #F6E2D7; }
+.C .flota { position: absolute; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: #fff; box-shadow: 0 10px 30px rgba(26,26,26,.12); font-size: 13px; } .C .flota b { display: block; font-size: 17px; font-family: 'Jost'; font-weight: 600; } .C .flota small { color: var(--muted); }
+.C .flota i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: var(--deep); font-size: 17px; } .C .f1 { left: -4px; top: 18%; } .C .f2 { right: -4px; bottom: 16%; } .C .f2 i { background: #D4E7E8; color: var(--teal); }
+.C .banda { position: relative; background: linear-gradient(100deg, #E8471F, #F08A3C 70%, #D9A441); color: #fff; padding: 34px 18px; display: grid; gap: 20px; }
+.C .banda div { display: flex; gap: 14px; align-items: flex-start; } .C .banda b { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.25); display: grid; place-items: center; font-family: 'Jost'; font-size: 18px; flex: none; } .C .banda h3 { font-size: 20px; } .C .banda p { font-size: 14.5px; opacity: .95; margin-top: 3px; line-height: 1.45; }
+.C .sec { position: relative; padding: 64px 18px 0; } .C .sec h2 { font-size: clamp(30px, 5cqw, 46px); line-height: 1.05; letter-spacing: -.025em; text-wrap: balance; } .C .sec .sub { margin-top: 10px; color: var(--ink2); max-width: 34em; line-height: 1.55; }
+.C .ben { display: grid; gap: 30px; align-items: center; } .C .mosaico { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border: 2px dashed var(--brand); border-radius: 36px; max-width: 420px; justify-self: center; width: 100%; }
+.C .mosaico div { aspect-ratio: 1; border-radius: 24px; display: grid; place-items: center; font-family: 'Jost'; font-size: 30px; color: #fff; } .C .mosaico div:nth-child(1) { background: var(--brand); border-radius: 24px 24px 24px 90px; } .C .mosaico div:nth-child(2) { background: var(--teal); border-radius: 24px 90px 24px 24px; } .C .mosaico div:nth-child(3) { background: var(--ochre); color: var(--ink); border-radius: 24px 24px 90px 24px; } .C .mosaico div:nth-child(4) { background: var(--dusk); border-radius: 90px 24px 24px 24px; }
+.C .bl { display: grid; gap: 20px; margin-top: 24px; } .C .bl li { list-style: none; display: flex; gap: 14px; } .C .bl i { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 21px; flex: none; background: var(--tint); color: var(--deep); } .C .bl li:nth-child(2) i { background: #D4E7E8; color: var(--teal); } .C .bl li:nth-child(3) i { background: #F3E3BD; color: #8A5E0A; } .C .bl li:nth-child(4) i { background: #E1E4EE; color: var(--dusk); }
+.C .bl h3 { font-size: 19px; } .C .bl p { font-size: 14.5px; color: var(--ink2); line-height: 1.5; margin-top: 3px; }
+.C .cursos { display: grid; gap: 16px; margin-top: 28px; } .C .cu { display: flex; flex-direction: column; background: #fff; border-radius: 28px; padding: 12px 12px 20px; box-shadow: 0 1px 0 rgba(26,26,26,.06), 0 14px 34px rgba(26,26,26,.06); transition: transform 250ms var(--ease), box-shadow 250ms; } .C .cu:hover { transform: translateY(-4px); box-shadow: 0 1px 0 rgba(26,26,26,.06), 0 22px 40px rgba(26,26,26,.1); }
+.C .cu .pt { border-radius: 20px; aspect-ratio: 16/10; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; } .C .cu .pt h3 { font-size: 27px; line-height: 1.05; } .C .cu .pt span { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 999px; background: rgba(255,255,255,.25); }
+.C .cu .dt { padding: 16px 8px 0; flex: 1; display: flex; flex-direction: column; } .C .cu .dt p { color: var(--ink2); font-size: 14.5px; line-height: 1.45; } .C .cu .meta { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 14px; font-size: 13.5px; color: var(--muted); } .C .cu .meta b { font-family: 'Jost'; font-size: 22px; color: var(--ink); font-weight: 600; }
+.C .guia { display: grid; gap: 28px; align-items: center; } .C .guia .arco { width: min(100%, 340px); aspect-ratio: .9; } .C .guia .lis { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 20px 0 24px; } .C .guia .lis li { list-style: none; display: flex; gap: 10px; align-items: center; font-size: 15px; } .C .guia .lis i { color: var(--teal); font-size: 18px; }
+.C details { background: #fff; border-radius: 20px; margin-top: 10px; box-shadow: 0 0 0 1px rgba(26,26,26,.07); } .C summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px; font-weight: 600; font-size: 16px; } .C summary::-webkit-details-marker { display: none; }
+.C summary i { transition: transform 250ms var(--ease); color: var(--deep); } .C details[open] summary i { transform: rotate(45deg); } .C details p { padding: 0 20px 20px; color: var(--ink2); line-height: 1.6; font-size: 15px; max-width: 46em; }
+.C .fin { position: relative; margin: 70px 14px 0; border-radius: 32px; padding: 40px 24px; background: linear-gradient(120deg, #C5360F, #E8471F 70%, #F08A3C); color: #fff; text-align: center; } .C .fin h2 { font-size: clamp(30px, 5.2cqw, 52px); max-width: 16ch; margin: 0 auto; line-height: 1.05; } .C .fin .btn { background: #fff; color: var(--deep); margin-top: 22px; } .C .fin .btn:hover { background: var(--paper); }
+.C footer { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 32px 22px 26px; color: var(--muted); font-size: 13px; }
+
+@container p (min-width: 760px) {
+  .C .top { padding: 18px 44px; } .C .nav { display: flex; } .C .top img { height: 56px; }
+  .C .hero { grid-template-columns: 1.1fr 1fr; align-items: center; padding: 40px 44px 80px; gap: 40px; } .C .banda { grid-template-columns: repeat(3, 1fr); padding: 44px; gap: 32px; }
+  .C .sec { padding: 96px 44px 0; } .C .ben { grid-template-columns: 1fr 1fr; gap: 60px; } .C .cursos { grid-template-columns: repeat(3, 1fr); } .C .cu .pt h3 { font-size: 24px; }
+  .C .guia { grid-template-columns: .8fr 1.2fr; gap: 64px; } .C .fin { margin: 100px 44px 0; padding: 70px 40px; } .C footer { padding: 40px 44px 30px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18m-11 5 2 2 4-4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+  </defs>
+</svg>
+
+<div class="barra">
+  <b>Propuestas de landing</b>
+  <div class="grupo"><span>Propuesta</span><div class="seg" id="seg-p"><button data-p="A">A · Aurora</button><button data-p="B">B · Bento</button><button data-p="C">C · Aula amable</button></div></div>
+  <div class="grupo"><span>Dispositivo</span><div class="seg" id="seg-d"><button data-d="pc">Computador</button><button data-d="tel">Teléfono</button></div></div>
+  <span class="nota">Las fotos son espacios reservados · "Ejemplo" = producto de muestra</span>
+</div>
+
+<div class="escenario">
+  <div class="disp pc" id="disp"><div class="marco">
+    <div class="url"><i><s></s><s></s><s></s></i><span>centro-mth.onrender.com</span></div>
+    <div class="pantalla" id="pantalla">
+
+<!-- ============================ A · AURORA ============================ -->
+<div class="prop A" data-p="A">
+  <header class="top">
+    <a class="logo" href="#" aria-label="MTH"><img src="data:image/png;base64,__LOGO__" alt="MTH · Medición y Talento Humano" /></a>
+    <nav class="nav"><a href="#">Retos y cursos</a><a href="#">Cómo funciona</a><a href="#">Sobre MTH</a></nav>
+    <a class="pill g press" href="#">Entrar</a>
+  </header>
+  <section class="hero" style="padding-bottom:0">
+    <i class="orb o1"></i><i class="orb o2"></i>
+    <p class="eyebrow">Medición y Talento Humano</p>
+    <h1>Un día.<br>Una práctica.<br>Un hábito.</h1>
+    <p class="lead">Retos y cursos con una actividad guiada cada día, para que lo que aprendes se quede contigo.</p>
+    <div class="ctas"><a class="pill press" href="#">Ver los retos <b><svg class="i"><use href="#i-arrow"/></svg></b></a><a class="pill g press" href="#">Cómo funciona</a></div>
+    <aside class="vidrio" aria-label="Ejemplo de un día en el portal">
+      <small>Así se ve tu día · ejemplo</small><h3>Día 6 de 28<br>Agradecer lo que llamamos negatividad</h3>
+      <ul><li><i><svg class="i"><use href="#i-check"/></svg></i>Tus 10 bendiciones al amanecer</li><li><i><svg class="i"><use href="#i-check"/></svg></i>Una reflexión del día</li><li><i class="no"></i>Piedra mágica antes de dormir</li></ul>
+    </aside>
+    <div class="gigante" aria-hidden="true">MTH</div>
+  </section>
+  <section aria-labelledby="a-retos">
+    <h2 id="a-retos">Retos y cursos</h2>
+    <div class="lista">
+      <div class="fila" data-abierta="true"><button aria-expanded="true"><span class="n">01</span><span class="t">Reto de la Gratitud 2026</span><span class="p">Gratis</span><span class="f"><svg class="i"><use href="#i-plus"/></svg></span></button>
+        <div class="cuerpo"><div><p>28 días para practicar el agradecimiento: tus 10 bendiciones al amanecer, un ejercicio guiado y la piedra mágica antes de dormir.</p><a class="pill press" href="#">Ver el reto <b><svg class="i"><use href="#i-arrow"/></svg></b></a></div></div></div>
+      <div class="fila"><button aria-expanded="false"><span class="n">02</span><span class="t">Taller de liderazgo <span class="ej" style="color:#CFC7B8;background:rgba(246,241,232,.12);vertical-align:middle">Ejemplo</span></span><span class="p">$25</span><span class="f"><svg class="i"><use href="#i-plus"/></svg></span></button>
+        <div class="cuerpo"><div><p>Producto de muestra para ver cómo se ve un reto de pago: precio, qué incluye y temario en su propia página.</p><a class="pill press" href="#">Ver el taller <b><svg class="i"><use href="#i-arrow"/></svg></b></a></div></div></div>
+      <div class="fila"><button aria-expanded="false"><span class="n">03</span><span class="t">Próximo reto <span class="ej" style="color:#CFC7B8;background:rgba(246,241,232,.12);vertical-align:middle">Ejemplo</span></span><span class="p">Pronto</span><span class="f"><svg class="i"><use href="#i-plus"/></svg></span></button>
+        <div class="cuerpo"><div><p>Aquí aparecerán los siguientes retos y cursos de MTH a medida que se publiquen.</p></div></div></div>
+    </div>
+  </section>
+  <section aria-labelledby="a-num">
+    <h2 id="a-num">Un reto, en números</h2>
+    <div class="stats">
+      <div class="stat"><b>28</b><p>días, una actividad guiada en cada uno</p></div>
+      <div class="stat"><b>3</b><p>etapas: contar, agradecer por adelantado y dar</p></div>
+      <div class="stat"><b>10</b><p>bendiciones cada amanecer</p></div>
+    </div>
+  </section>
+  <section aria-labelledby="a-como">
+    <h2 id="a-como">Cómo funciona</h2>
+    <ol class="pasos" style="margin-top:30px;padding:0">
+      <li><span class="n" style="color:#A39A8A;font-size:13px">01</span><h3>Elige tu reto</h3><p>Cada producto tiene su página con el temario y lo que incluye, antes de que decidas.</p></li>
+      <li><span class="n" style="color:#A39A8A;font-size:13px">02</span><h3>Una actividad al día</h3><p>La haces desde el teléfono o la computadora. Lo que sigue se abre cuando te toca.</p></li>
+      <li><span class="n" style="color:#A39A8A;font-size:13px">03</span><h3>Mira tu avance</h3><p>Al terminar cada día ves tu resumen, tu racha y cuánto llevas del reto.</p></li>
+    </ol>
+  </section>
+  <div class="cierre"><h2>Empieza hoy tu primer día.</h2><div class="ctas"><a class="pill press" href="#">Elegir un reto <b><svg class="i"><use href="#i-arrow"/></svg></b></a></div></div>
+  <footer><span>© 2026 MTH · Medición y Talento Humano</span><span>medicionytalentohumano.net</span></footer>
+</div>
+
+<!-- ============================ B · BENTO EDITORIAL ============================ -->
+<div class="prop B" data-p="B" hidden>
+  <header class="top">
+    <a href="#" aria-label="MTH"><img src="data:image/png;base64,__LOGO__" alt="MTH · Medición y Talento Humano" /></a>
+    <nav class="nav"><a href="#">Retos y cursos</a><a href="#">Cómo funciona</a><a href="#">Sobre MTH</a><a href="#">Entrar</a></nav>
+    <button class="burger press" aria-label="Menú"><svg class="i"><use href="#i-menu"/></svg></button>
+  </header>
+  <section class="hero">
+    <div class="txt">
+      <p class="tag"><s></s>Medición y Talento Humano</p>
+      <h1>Talento que se <em>entrena.</em></h1>
+      <p class="lead">Retos y cursos con una actividad guiada cada día. Pequeñas prácticas que, juntas, cambian cómo trabajas y cómo vives.</p>
+      <a class="btn press" href="#">Ver los retos <svg class="i"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="vis"><div class="foto"><span>Foto de Johanna / equipo MTH</span></div>
+      <div class="chip"><div class="pl"><svg class="i"><use href="#i-play"/></svg></div><div><b>Reto de la Gratitud 2026</b><small>28 días · 3 etapas · gratis</small></div></div></div>
+  </section>
+  <div class="wrap" style="margin-top:12px">
+    <div class="tile"><p class="tag" style="margin-bottom:18px"><s></s>Nuestro enfoque</p>
+      <ul class="enfoque"><li><i><svg class="i"><use href="#i-cal"/></svg></i>Una actividad guiada cada día</li><li><i><svg class="i"><use href="#i-chart"/></svg></i>Tu avance siempre a la vista</li><li><i><svg class="i"><use href="#i-phone"/></svg></i>Desde el teléfono o la computadora</li></ul></div>
+    <div class="tile" style="background:var(--tint)"><p class="tag"><s></s>En el primer reto</p><div class="num"><b>28</b><span>días para hacer del agradecimiento un hábito</span></div>
+      <div class="num"><b>10</b><span>bendiciones cada amanecer</span></div></div>
+  </div>
+  <div class="tit"><h2>Retos y cursos</h2><a href="#">Ver todos <svg class="i"><use href="#i-arrow"/></svg></a></div>
+  <div class="prods">
+    <article class="pr o"><span class="cat">Reto</span><div class="pie"><div><h3>Reto de la Gratitud 2026</h3><p>28 días para practicar el agradecimiento.</p></div><div style="text-align:right"><div class="precio">Gratis</div><span class="ir" style="margin-top:10px;display:grid"><svg class="i"><use href="#i-up"/></svg></span></div></div></article>
+    <article class="pr k"><span class="cat">Taller · <span style="opacity:.8">ejemplo</span></span><div class="pie"><div><h3>Taller de liderazgo</h3><p>Seis semanas para liderar mejor.</p></div><div style="text-align:right"><div class="precio">$25</div><span class="ir" style="margin-top:10px;display:grid;background:#fff;color:#1A1A1A"><svg class="i"><use href="#i-up"/></svg></span></div></div></article>
+    <article class="pr g"><span class="cat" style="background:rgba(26,26,26,.08)">Próximamente</span><div class="pie"><div><h3>Nuevos retos</h3><p>Aquí aparecerán los siguientes productos de MTH.</p></div></div></article>
+  </div>
+  <div class="info">
+    <div class="tile"><p class="pt"><s></s>Constancia</p><div><h3>Una actividad al día</h3><p>Lo siguiente se abre cuando te toca. Sin atrasos que abrumen.</p></div></div>
+    <div class="tile k"><p class="pt"><s></s>Tu resumen</p><div><h3>Cada día cierra con un resumen</h3><p>Ves lo que escribiste, tu racha y lo que viene mañana.</p></div></div>
+    <div class="tile"><p class="pt"><s></s>Para empezar</p><div><h3>Gratis o con un pago simple</h3><p>Reportas tu pago y lo aprobamos para darte acceso.</p></div></div>
+  </div>
+  <div class="fin"><h2>Empieza hoy tu primer día.</h2><a class="btn l press" href="#">Elegir un reto <svg class="i"><use href="#i-arrow"/></svg></a></div>
+  <footer><span>© 2026 MTH · Medición y Talento Humano</span><span>medicionytalentohumano.net</span></footer>
+</div>
+
+<!-- ============================ C · AULA AMABLE ============================ -->
+<div class="prop C" data-p="C" hidden>
+  <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+  <header class="top">
+    <a href="#" aria-label="MTH"><img src="data:image/png;base64,__LOGO__" alt="MTH · Medición y Talento Humano" /></a>
+    <nav class="nav"><a href="#">Retos y cursos</a><a href="#">Cómo funciona</a><a href="#">Preguntas</a></nav>
+    <div style="display:flex;gap:8px"><a class="btn o s press" href="#">Entrar</a><a class="btn s press" href="#" style="display:none" id="c-empezar">Empezar</a></div>
+  </header>
+  <section class="hero">
+    <div>
+      <h1>Aprende practicando, <em>un día a la vez.</em></h1>
+      <p>Retos y cursos de Medición y Talento Humano con una actividad guiada cada día. Entras, la haces y sigues con tu vida.</p>
+      <div class="ctas"><a class="btn press" href="#">Ver los retos <svg class="i"><use href="#i-arrow"/></svg></a><a class="btn o press" href="#">Cómo funciona</a></div>
+    </div>
+    <div class="arco"><div class="marco-a"><div class="foto"><span>Foto de Johanna</span></div></div>
+      <div class="flota f1"><i><svg class="i"><use href="#i-cal"/></svg></i><div><b>28 días</b><small>un reto completo</small></div></div>
+      <div class="flota f2"><i><svg class="i"><use href="#i-heart"/></svg></i><div><b>10 bendiciones</b><small>cada amanecer</small></div></div></div>
+  </section>
+  <div class="banda">
+    <div><b>1</b><div style="display:block"><h3>Elige tu reto</h3><p>Lee el temario y lo que incluye antes de decidir.</p></div></div>
+    <div><b>2</b><div style="display:block"><h3>Haz la actividad del día</h3><p>Desde tu teléfono, cuando te quede bien.</p></div></div>
+    <div><b>3</b><div style="display:block"><h3>Mira tu avance</h3><p>Resumen, racha y progreso al terminar cada día.</p></div></div>
+  </div>
+  <section class="sec ben">
+    <div class="mosaico" aria-hidden="true"><div>Hoy</div><div>Racha</div><div>Reto</div><div>Tú</div></div>
+    <div><h2>Pensado para que lo termines</h2><p class="sub">Un reto largo se vence por cansancio. Aquí cada día es pequeño y claro.</p>
+      <ul class="bl" style="padding:0">
+        <li><i><svg class="i"><use href="#i-cal"/></svg></i><div><h3>Un día a la vez</h3><p>Lo siguiente se abre cuando te toca, para que no te abrume.</p></div></li>
+        <li><i><svg class="i"><use href="#i-chart"/></svg></i><div><h3>Tu avance a la vista</h3><p>Días hechos, racha y etapa en la que vas.</p></div></li>
+        <li><i><svg class="i"><use href="#i-phone"/></svg></i><div><h3>En tu teléfono</h3><p>Se abre en el navegador y se puede instalar como app.</p></div></li>
+        <li><i><svg class="i"><use href="#i-bell"/></svg></i><div><h3>Recordatorios</h3><p>Avisos para no perder el día (si los activas).</p></div></li>
+      </ul></div>
+  </section>
+  <section class="sec"><h2>Retos y cursos</h2><p class="sub">Cada uno tiene su página con el temario, lo que incluye y el precio.</p>
+    <div class="cursos">
+      <article class="cu"><div class="pt" style="background:linear-gradient(140deg,#E8471F,#C5360F)"><span>Reto</span><h3>Reto de la Gratitud 2026</h3></div><div class="dt"><p>28 días para practicar el agradecimiento.</p><div class="meta"><span>28 días · 3 etapas</span><b>Gratis</b></div></div></article>
+      <article class="cu"><div class="pt" style="background:linear-gradient(140deg,#3F7F86,#2C5E64)"><span>Taller · ejemplo</span><h3>Taller de liderazgo</h3></div><div class="dt"><p>Producto de muestra para ver un reto de pago.</p><div class="meta"><span>6 semanas</span><b>$25</b></div></div></article>
+      <article class="cu"><div class="pt" style="background:linear-gradient(140deg,#5F6B8A,#434E6B)"><span>Próximamente</span><h3>Nuevos retos</h3></div><div class="dt"><p>Aquí aparecerán los siguientes productos de MTH.</p><div class="meta"><span>—</span><b>Pronto</b></div></div></article>
+    </div></section>
+  <section class="sec guia">
+    <div class="arco"><div class="marco-a"><div class="foto"><span>Foto de Johanna</span></div></div></div>
+    <div><h2>Conoce a quien te acompaña</h2><p class="sub">[Aquí va una presentación corta de Johanna Rodríguez y de MTH, escrita por ellas.]</p>
+      <ul class="lis" style="padding:0"><li><svg class="i"><use href="#i-check"/></svg>Los ejercicios los diseña el equipo de MTH</li><li><svg class="i"><use href="#i-check"/></svg>Cada reto se explica antes de empezar</li></ul>
+      <a class="btn o press" href="#">Sobre MTH <svg class="i"><use href="#i-arrow"/></svg></a></div>
+  </section>
+  <section class="sec" style="max-width:900px;margin-inline:auto"><h2>Preguntas frecuentes</h2>
+    <details open><summary>¿Necesito instalar algo?<i><svg class="i"><use href="#i-plus"/></svg></i></summary><p>No. Se abre en el navegador, y si quieres puedes añadirla a la pantalla de inicio del teléfono para entrar con un toque.</p></details>
+    <details><summary>¿Cuándo se abre cada día?<i><svg class="i"><use href="#i-plus"/></svg></i></summary><p>Cada actividad se abre a las 00:00 (hora de Caracas) del día que te toca. Empiezas tu propio día 1 el día que te inscribes.</p></details>
+    <details><summary>¿Cómo pago?<i><svg class="i"><use href="#i-plus"/></svg></i></summary><p>Haces el pago con los datos que verás en la página del producto, escribes la referencia y nosotros lo revisamos. Al aprobarlo, entras al reto.</p></details>
+    <details><summary>¿Puedo hacerlo desde el teléfono?<i><svg class="i"><use href="#i-plus"/></svg></i></summary><p>Sí. Está pensado para teléfono y computadora por igual.</p></details>
+  </section>
+  <div class="fin"><h2>¿Listo para tu primer día?</h2><a class="btn press" href="#">Elegir un reto <svg class="i"><use href="#i-arrow"/></svg></a></div>
+  <footer><span>© 2026 MTH · Medición y Talento Humano</span><span>medicionytalentohumano.net</span></footer>
+</div>
+
+    </div>
+  </div></div>
+</div>
+
+<script>
+const S = { p: 'A', d: 'pc' }
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+function pintar() {
+  $$('.prop').forEach((e) => (e.hidden = e.dataset.p !== S.p))
+  $$('#seg-p button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === S.p))
+  $$('#seg-d button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.d === S.d))
+  $('#disp').className = 'disp ' + S.d
+  $('#pantalla').scrollTop = 0
+  history.replaceState(null, '', '#' + S.p + (S.d === 'tel' ? ',tel' : ''))
+}
+$('#seg-p').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.p = b.dataset.p; pintar() } })
+$('#seg-d').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.d = b.dataset.d; pintar() } })
+$$('.A .fila > button').forEach((b) => b.addEventListener('click', () => {
+  const f = b.parentElement, abrir = f.dataset.abierta !== 'true'
+  $$('.A .fila').forEach((x) => { x.dataset.abierta = 'false'; x.firstElementChild.setAttribute('aria-expanded', 'false') })
+  f.dataset.abierta = String(abrir); b.setAttribute('aria-expanded', String(abrir))
+}))
+$$('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()))
+const h = location.hash.slice(1).split(',')
+if (['A', 'B', 'C'].includes(h[0])) S.p = h[0]
+if (h[1] === 'tel') S.d = 'tel'
+pintar()
+</script>
+</body>
+</html>
