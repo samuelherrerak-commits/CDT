@@ -20,14 +20,20 @@ projects:
                 - video/**
                 - README.md
             envVars:
-              # URL /exec de la implementación de Apps Script que usará ESTE sitio. Para pruebas, la de una
-              # copia de la hoja (no la de producción). Render la pide al crear el Blueprint.
+              # Supabase del Centro MTH (retos, actividades, entregas). La URL y la clave "publishable" son públicas por
+              # diseño (van dentro del sitio); la seguridad la dan las reglas RLS de la base de datos. NUNCA pongas aquí la
+              # clave secret ni la service_role.
+              - key: VITE_SUPABASE_URL
+                value: https://lksavsafgkvkjelkseqa.supabase.co
+              - key: VITE_SUPABASE_KEY
+                value: sb_publishable_wNr37NrxDiXxWrKPYWxe3Q_EURfQeLD
+              # Solo para la contabilidad del tiempo (sigue en Google Sheets): URL /exec del Apps Script.
+              # Render la pide al crear el Blueprint; puede quedar vacía si no se usa ese ejercicio.
               - key: VITE_API_URL
                 sync: false
-              # ID de la app de OneSignal (Settings → Keys & IDs). No es secreto. Puede quedar vacío al
-              # principio: sin él la app funciona, solo sin notificaciones push.
+              # ID de la app MTH de OneSignal (no es secreto). La clave REST de OneSignal NUNCA va aquí.
               - key: VITE_ONESIGNAL_APP_ID
-                sync: false
+                value: 240d794e-bc3d-46c3-96c4-5b9180424f31
             routes:
               # App de una sola página: /e/contabilidad, /admin, etc. se resuelven en el navegador.
               - type: rewrite

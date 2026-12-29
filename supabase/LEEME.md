@@ -28,6 +28,13 @@ Decisiones tomadas (se pueden cambiar): cada persona empieza el reto en **su** f
 - Verificado en el servidor real: sin sesión no se lee ninguna tabla ni se llaman las funciones internas; una cuenta sin inscripción ve el reto en el catálogo pero 0 actividades.
 - **Latido:** `apps-script/Latido.gs` llama una vez al día a `latido()` para que el plan gratuito no pause el proyecto (se pausa tras 7 días sin actividad).
 
+## Acceso y usuarios
+- **Google y correo:** el sitio usa Supabase Auth. Con Google el correo llega verificado; con correo y contraseña hay que confirmarlo.
+- **Usuarios de la contabilidad del tiempo:** viven en la tabla `invitados` (correo, nombre, rol, horario de sueño). **Las contraseñas no se importan** (los hashes de la hoja no sirven en Supabase). La primera vez que la persona confirma su correo, el servidor le aplica su rol y su horario. Si no está en `invitados`, entra como alumno.
+- Por seguridad el rol de una invitación **solo se aplica con el correo verificado**: así nadie puede registrarse con el correo de la administradora y quedarse con su rol.
+- `invitados` no tiene permisos para nadie desde internet (solo el servidor la lee). Los datos reales no están en el repositorio.
+- **Unirse a un reto:** `retos.abierto = true` deja que cualquier persona con cuenta se una (`unirme_al_reto`); la inscripción empieza ese mismo día. Si es `false`, solo el administrador o el profesor del reto inscriben.
+
 ## Lo que falta
 - Almacenamiento (Storage) para audios, imágenes y PDFs de las consignas y para las evidencias.
 - Avisos con OneSignal desde Edge Functions y recordatorios programados (`pg_cron`). La clave de OneSignal irá como secreto de la función, nunca en el repositorio.

@@ -1,6 +1,10 @@
 # Centro MTH
 
-> **Nota:** el backend de Google Sheets (`apps-script/`) es provisional. El classroom se construye sobre Supabase: ver `supabase/LEEME.md` y `maqueta/LEEME.md`.
+> **Nota:** el Centro MTH (retos, actividades diarias y su progreso) ya corre sobre **Supabase**: ver `supabase/LEEME.md`. El backend de Google Sheets (`apps-script/`) solo sigue para *La contabilidad de tu tiempo* y su panel, que piden su propio acceso dentro del Centro.
+
+**Variables de entorno del sitio:** `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY` (públicas), `VITE_ONESIGNAL_APP_ID` (público) y, solo para la contabilidad, `VITE_API_URL`. Ver `.env.example`.
+
+**Latido de Supabase:** el plan gratuito pausa el proyecto tras 7 días sin actividad. `apps-script/Latido.gs` lo evita; se puede pegar en el mismo proyecto de Apps Script de la contabilidad (no choca con los nombres de `Code.gs`). Instrucciones al inicio del archivo.
 
 Sitio estático (React + Vite + Tailwind + Framer Motion) donde viven todos los ejercicios del curso de Medición y Talento Humano. Cada persona entra con una sola cuenta y ve sus ejercicios, los avisos del profesor y su progreso. Backend: Google Apps Script sobre una hoja de cálculo. Notificaciones: OneSignal.
 

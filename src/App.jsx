@@ -1,22 +1,25 @@
-import { Suspense, useCallback, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect } from 'react'
 import { Toaster } from 'sonner'
-import { clearSession, getSession } from './lib/api'
+import { clearSession } from './lib/api'
 import { navegar, useRuta } from './lib/router'
 import { identificarPush, olvidarPush } from './lib/onesignal'
+import { useSesion } from './lib/sesion'
 import { PANTALLAS } from './ejercicios'
-import Login from './components/Login'
+import Acceso, { NuevaClave } from './components/Acceso'
 import Shell from './components/Shell'
-import Home from './components/Home'
+import PuertaContabilidad from './components/PuertaContabilidad'
 import Admin from './components/admin/Admin'
+import Inicio from './classroom/Inicio'
+import Reto from './classroom/Reto'
+import Actividad from './classroom/Actividad'
+
+const RETO = /^\/retos\/([a-z0-9-]+)(?:\/(hoy)|\/dia\/(\d+))?\/?$/
 
 export default function App() {
-  const [session, setSession] = useState(getSession)
+  const { cargando, conSesion, session, recuperando, listaClave, salir } = useSesion()
   const ruta = useRuta()
 
-  const logout = useCallback(() => { olvidarPush(); clearSession(); setSession(null); navegar('/', true) }, [])
-  const entrar = useCallback((s) => setSession(s), [])
-  // El servidor es quien dice si la cuenta es de administrador (columna Rol de la hoja); se refleja sin volver a entrar.
-  const onAdmin = useCallback((v) => setSession((s) => (s && !!s.admin !== v ? { ...s, admin: v } : s)), [])
+  const logout = useCallback(async () => { olvidarPush(); clearSession(); await salir(); navegar('/', true) }, [salir])
 
   // Los avisos push se asocian al correo de la persona (external_id de OneSignal).
   useEffect(() => { if (session?.email) identificarPush(session.email) }, [session?.email])
@@ -27,7 +30,7 @@ export default function App() {
   }, [ruta])
   useEffect(() => {
     const onSw = (e) => {
-      if (e.data?.type !== 'registrar' || location.pathname === '/e/contabilidad') return // dentro del módulo lo atiende él
+      if (e.data?.type !== 'registrar' || location.pathname === '/e/contabilidad') return
       navegar(`/e/contabilidad?${e.data.kind === 'despertar' ? 'sueno' : 'registrar'}=1`)
     }
     navigator.serviceWorker?.addEventListener('message', onSw)
@@ -35,21 +38,39 @@ export default function App() {
   }, [])
 
   let vista
-  if (!session) {
-    vista = <Login onLogin={entrar} />
+  if (recuperando && conSesion) {
+    vista = <NuevaClave onListo={listaClave} />
+  } else if (cargando) {
+    vista = <p className="grid min-h-dvh place-items-center text-sm text-zinc-500">Cargando…</p>
+  } else if (!session) {
+    vista = <Acceso />
   } else if (ruta.startsWith('/admin')) {
-    vista = session.admin ? <Admin session={session} onLogout={logout} onSalir={() => navegar('/')} /> : <Shell session={session} onLogout={logout}><p className="text-sm text-zinc-600">Esta sección es solo para administradores.</p></Shell>
+    vista = !session.admin
+      ? <Shell session={session} onLogout={logout}><p className="text-sm text-zinc-600">Esta sección es solo para el equipo del curso.</p></Shell>
+      : <PuertaContabilidad session={session} onLogout={logout} hijos={(h, salirH) => (
+          h.admin ? <Admin session={h} onLogout={salirH} onSalir={() => navegar('/')} />
+            : <Shell session={session} onLogout={logout}><p className="text-sm text-zinc-600">Esta cuenta del sistema anterior no es de administrador.</p></Shell>
+        )} />
   } else if (ruta.startsWith('/e/')) {
     const Pantalla = PANTALLAS[ruta.split('/')[2]]
+    vista = !Pantalla
+      ? <Shell session={session} onLogout={logout}><p className="text-sm text-zinc-600">Ese ejercicio no existe o aún no está disponible.</p></Shell>
+      : <PuertaContabilidad session={session} onLogout={logout} hijos={(h, salirH, setH) => (
+          <Shell session={session} onLogout={logout} ancho="max-w-xl">
+            <Suspense fallback={<p className="text-sm text-zinc-500">Cargando…</p>}>
+              <Pantalla session={h} onLogout={salirH} onAdmin={(v) => setH((x) => (x && !!x.admin !== v ? { ...x, admin: v } : x))} />
+            </Suspense>
+          </Shell>
+        )} />
+  } else if (RETO.test(ruta)) {
+    const [, slug, hoy, n] = ruta.match(RETO)
     vista = (
-      <Shell session={session} onLogout={logout} ancho="max-w-xl">
-        {Pantalla
-          ? <Suspense fallback={<p className="text-sm text-zinc-500">Cargando…</p>}><Pantalla session={session} onLogout={logout} onAdmin={onAdmin} /></Suspense>
-          : <p className="text-sm text-zinc-600">Ese ejercicio no existe o aún no está disponible.</p>}
+      <Shell session={session} onLogout={logout} ancho={hoy || n ? 'max-w-3xl' : 'max-w-5xl'}>
+        {hoy || n ? <Actividad slug={slug} dia={hoy ? 'hoy' : Number(n)} session={session} /> : <Reto slug={slug} session={session} />}
       </Shell>
     )
   } else {
-    vista = <Shell session={session} onLogout={logout}><Home session={session} onAdmin={onAdmin} onLogout={logout} /></Shell>
+    vista = <Shell session={session} onLogout={logout}><Inicio session={session} /></Shell>
   }
 
   return (

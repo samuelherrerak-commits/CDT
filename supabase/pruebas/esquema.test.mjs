@@ -22,7 +22,7 @@ const admin = () => db.exec('reset role')
 await db.exec(`
   create role anon nologin; create role authenticated nologin; create role service_role nologin;
   create schema auth;
-  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
+  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}', email_confirmed_at timestamptz);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub', '')::uuid $$;
   grant usage on schema auth, public to anon, authenticated;
   grant execute on function auth.uid() to anon, authenticated;`)
@@ -144,6 +144,38 @@ await q(`insert into retos (slug, titulo, duracion_dias, modo_inicio, fecha_fija
 const I_C = (await q(`insert into inscripciones (reto_id, alumno_id, fecha_inicio) select id, $1, '2020-01-01' from retos where slug = 'cohorte-1' returning fecha_inicio::text f`, [ID.luis]))[0].f
 ok('en un reto por cohorte la fecha de inicio la fija el reto', I_C === '2027-03-01', I_C)
 await falla('un reto por cohorte exige fecha fija', `insert into retos (slug, titulo, duracion_dias, modo_inicio) values ('sin-fecha', 'x', 5, 'cohorte')`, /check/)
+
+console.log('— invitados, Google y unirse a un reto —')
+await admin()
+await q(`insert into invitados (email, nombre, rol, hora_dormir, hora_despertar) values
+  ('jefa@mail.com', 'Jefa Invitada', 'admin', '23:00', '05:00'), ('ana2@mail.com', 'Ana Dos', 'alumno', '22:00', '06:00')`)
+const nuevoUsuario = async (id, email, confirmado, meta = {}) => q(`insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at) values ($1, $2, $3, ${confirmado ? 'now()' : 'null'})`, [id, email, JSON.stringify(meta)])
+const U = { jefa: 'b0000000-0000-0000-0000-00000000000a', intruso: 'b0000000-0000-0000-0000-00000000000b', ana2: 'b0000000-0000-0000-0000-00000000000c', google: 'b0000000-0000-0000-0000-00000000000d' }
+await nuevoUsuario(U.jefa, 'Jefa@Mail.com', true, { full_name: 'Nombre de Google' })
+let pf = (await q(`select rol, nombre, hora_dormir::text d, hora_despertar::text w, email from perfiles where id = $1`, [U.jefa]))[0]
+ok('con Google (correo verificado) recibe el rol de la invitación', pf.rol === 'admin' && pf.email === 'jefa@mail.com', JSON.stringify(pf))
+ok('conserva el nombre que trae Google y toma el horario de sueño', pf.nombre === 'Nombre de Google' && pf.d === '23:00:00' && pf.w === '05:00:00', JSON.stringify(pf))
+await nuevoUsuario(U.intruso, 'ana2@mail.com', false)
+pf = (await q(`select rol, hora_dormir from perfiles where id = $1`, [U.intruso]))[0]
+ok('quien se registra con un correo invitado SIN verificarlo no recibe nada', pf.rol === 'alumno' && pf.hora_dormir === null, JSON.stringify(pf))
+await q(`update auth.users set email_confirmed_at = now() where id = $1`, [U.intruso])
+pf = (await q(`select hora_dormir::text d from perfiles where id = $1`, [U.intruso]))[0]
+ok('al verificar el correo después, sí se aplica la invitación', pf.d === '22:00:00', JSON.stringify(pf))
+await nuevoUsuario(U.google, 'sin-invitacion@mail.com', true, { name: 'Solo Google' })
+pf = (await q(`select rol, nombre from perfiles where id = $1`, [U.google]))[0]
+ok('sin invitación: alumno con el nombre de Google', pf.rol === 'alumno' && pf.nombre === 'Solo Google', JSON.stringify(pf))
+await como(U.google)
+await falla('nadie puede leer la tabla de invitados', `select * from invitados`, /permission denied/)
+await falla('ni las funciones internas', `select aplicar_invitacion()`, /permission denied/)
+await q(`select unirme_al_reto('gratitud-2026')`).then(() => ok('no se puede unir a un reto que no está abierto', false), (e) => ok('no se puede unir a un reto que no está abierto', /no está abierto/.test(e.message)))
+await admin(); await q(`update retos set abierto = true where slug = 'gratitud-2026'`); await como(U.google)
+const idIns = (await q(`select unirme_al_reto('gratitud-2026') as id`))[0].id
+ok('al unirse a un reto abierto se crea su inscripción desde hoy', (await q(`select dia_actual($1) d`, [idIns]))[0].d === 1)
+ok('unirse dos veces no duplica la inscripción', (await q(`select unirme_al_reto('gratitud-2026') as id`))[0].id === idIns && await n(`select 1 from inscripciones`) === 1)
+ok('y entonces ve la actividad del día 1, pero no la del día 2', JSON.stringify((await q(`select dia from actividades where reto_id = $1 order by dia`, [RETO])).map((r) => r.dia)) === '[1]')
+await falla('no puede inscribir a otra persona directamente', `insert into inscripciones (reto_id, alumno_id) values ('${RETO}', '${ID.ana}')`, /row-level security/)
+await anonimo()
+await falla('sin sesión no se puede unir a ningún reto', `select unirme_al_reto('gratitud-2026')`, /permission denied/)
 
 console.log('— sin sesión —')
 await anonimo()

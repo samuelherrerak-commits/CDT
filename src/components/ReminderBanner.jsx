@@ -33,7 +33,7 @@ export default function ReminderBanner({ permission, onEnable }) {
       </>
     )
   } else if (permission === 'denied') {
-    content = <><Bell className="mt-0.5 size-4 shrink-0" /><p className="flex-1 text-sm">Los avisos están bloqueados. Actívalos en Ajustes → Notificaciones → Mi Tiempo (o en los permisos del sitio).</p></>
+    content = <><Bell className="mt-0.5 size-4 shrink-0" /><p className="flex-1 text-sm">Los avisos están bloqueados. Actívalos en Ajustes → Notificaciones → Centro MTH (o en los permisos del sitio).</p></>
   }
   const show = content && !hidden
 

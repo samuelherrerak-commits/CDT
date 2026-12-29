@@ -8,7 +8,7 @@ const field =
 const ease = [0.23, 1, 0.32, 1]
 const rise = (i) => ({ initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.4, ease, delay: i * 0.06 } })
 
-export default function Login({ onLogin }) {
+export default function Login({ onLogin, embebido = false }) {
   const [modo, setModo] = useState('login')
   const [form, setForm] = useState({ nombre: '', email: '', password: '', confirmar: '', codigo: '' })
   const [error, setError] = useState('')
@@ -36,15 +36,24 @@ export default function Login({ onLogin }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 py-12">
-      <motion.img {...rise(0)} src="/logo-mth.png" alt="MTH · Medición y Talento Humano" width="191" height="106" className="-ml-2 h-[88px] w-auto self-start" />
+    <main className={`mx-auto flex max-w-sm flex-col px-6 ${embebido ? 'py-6' : 'min-h-dvh justify-center py-12'}`}>
+      {embebido ? (
+        <motion.div {...rise(0)}>
+          <h1 className="text-3xl font-medium leading-tight text-balance">La contabilidad de tu tiempo</h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-zinc-500 text-pretty">Este ejercicio guarda tus registros en el sistema anterior. Entra con el mismo correo y contraseña que ya usabas ahí. Si no la recuerdas, pídele al profesor que la restablezca.</p>
+        </motion.div>
+      ) : (
+        <>
+        <motion.img {...rise(0)} src="/logo-mth.png" alt="MTH · Medición y Talento Humano" width="191" height="106" className="-ml-2 h-[88px] w-auto self-start" />
 
-      <motion.h1 {...rise(1)} className="mt-8 text-[2.5rem] font-medium leading-[1.05] text-balance">
-        Centro MTH
-      </motion.h1>
-      <motion.p {...rise(2)} className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-zinc-500 text-pretty">
-        Tus ejercicios del curso, los avisos del profesor y tu progreso, en un solo lugar.
-      </motion.p>
+        <motion.h1 {...rise(1)} className="mt-8 text-[2.5rem] font-medium leading-[1.05] text-balance">
+          Centro MTH
+        </motion.h1>
+        <motion.p {...rise(2)} className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-zinc-500 text-pretty">
+          Tus ejercicios del curso, los avisos del profesor y tu progreso, en un solo lugar.
+        </motion.p>
+        </>
+      )}
 
       <motion.form {...rise(3)} onSubmit={submit} className="mt-9 space-y-3">
         <AnimatePresence initial={false}>
