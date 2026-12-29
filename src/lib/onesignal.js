@@ -20,6 +20,11 @@ export function iniciarPush() {
     // Un solo service worker (sw.js) que importa el de OneSignal: no pueden convivir dos en el mismo alcance.
     await OS.init({ appId: APP_ID, serviceWorkerPath: 'sw.js', serviceWorkerParam: { scope: '/' }, notifyButton: { enable: false }, allowLocalhostAsSecureOrigin: true })
     suscrito = !!OS.User.PushSubscription.optedIn
+    // Si el navegador ya dio permiso (antes de conectar OneSignal, por ejemplo), el aviso de "Activar" no sale y nada
+    // suscribiría el aparato: se suscribe aquí. Sin permiso previo no se hace nada (no se pide permiso por sorpresa).
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && !OS.User.PushSubscription.optedIn) {
+      try { await OS.User.PushSubscription.optIn(); suscrito = !!OS.User.PushSubscription.optedIn } catch { /* se reintenta en la próxima carga */ }
+    }
     OS.User.PushSubscription.addEventListener('change', (e) => { suscrito = !!e.current.optedIn })
   })
 }

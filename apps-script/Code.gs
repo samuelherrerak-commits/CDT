@@ -70,6 +70,7 @@ function doPost(e) {
     switch (data.action) {
       case 'registro':   return json_(registro_(data));
       case 'login':      return json_(login_(data));
+      case 'login_supabase': return json_(loginSupabase_(data));
       case 'nueva_password': return json_(nuevaPassword_(data));
       case 'admin_resumen':  return json_(adminResumen_(data));
       case 'admin_alumno':   return json_(adminAlumno_(data));
@@ -121,6 +122,28 @@ function login_(d) {
   if (fila && String(fila.row[3]).trim() === '') return { success: false, needsPassword: true, message: 'Crea tu nueva contraseña' };
   // Mismo mensaje para "no existe" y "contraseña incorrecta".
   if (!fila || hash_(String(d.password || ''), fila.row[2]) !== fila.row[3]) return fail_('Credenciales inválidas');
+  return { success: true, name: fila.row[1], email: email, perfil: perfil_(fila.row), admin: esAdmin_(email), token: crearToken_(email) };
+}
+
+/**
+ * Entrada única: el sitio manda la sesión de Supabase (Google o correo) y aquí se verifica con Supabase, sin contraseña.
+ * Solo entra quien YA tiene cuenta en la hoja Usuarios; quien no la tiene sigue el registro normal con el código de acceso.
+ * Propiedades de la secuencia de comandos: SUPABASE_URL (https://xxxx.supabase.co) y SUPABASE_KEY (la clave pública / publishable).
+ */
+function loginSupabase_(d) {
+  var props = PropertiesService.getScriptProperties();
+  var url = String(props.getProperty('SUPABASE_URL') || '').replace(/\/+$/, '');
+  var key = props.getProperty('SUPABASE_KEY');
+  var jwt = String(d.accessToken || '');
+  if (!url || !key) return fail_('Falta configurar SUPABASE_URL y SUPABASE_KEY en Apps Script');
+  if (!jwt || jwt.length > 4000) return fail_('Sesión no válida');
+  var resp = UrlFetchApp.fetch(url + '/auth/v1/user', { method: 'get', muteHttpExceptions: true, headers: { apikey: key, Authorization: 'Bearer ' + jwt } });
+  if (resp.getResponseCode() !== 200) return fail_('Sesión no válida');
+  var u = JSON.parse(resp.getContentText());
+  var email = normEmail_(u && u.email);
+  if (!email || !(u.email_confirmed_at || u.confirmed_at)) return fail_('Sesión no válida'); // solo correos confirmados
+  var fila = buscarUsuario_(hoja_(HOJA_USUARIOS), email);
+  if (!fila) return fail_('Esta cuenta aún no está en la contabilidad del tiempo');
   return { success: true, name: fila.row[1], email: email, perfil: perfil_(fila.row), admin: esAdmin_(email), token: crearToken_(email) };
 }
 
