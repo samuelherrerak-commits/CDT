@@ -33,8 +33,12 @@ function Barra({ valor, total }) {
 
 /** Inicio: la actividad de hoy, mis retos, retos disponibles, otros ejercicios y avisos. */
 export default function Inicio({ session }) {
-  const llave = `mth:inicio:${session.id}`
-  const [datos, setDatos] = useState(() => readLocal(llave, null))
+  // v2: la forma de los datos cambió (tienda en vez de disponibles). Un guardado con otra forma se descarta, no se dibuja.
+  const llave = `mth:inicio:v2:${session.id}`
+  const [datos, setDatos] = useState(() => {
+    const g = readLocal(llave, null)
+    return g && Array.isArray(g.misRetos) && Array.isArray(g.tienda) && Array.isArray(g.anuncios) ? g : null
+  })
   const [error, setError] = useState('')
   const [porRevisar, setPorRevisar] = useState(0)
 
