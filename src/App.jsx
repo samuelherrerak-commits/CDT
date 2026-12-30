@@ -15,6 +15,7 @@ import Actividad from './classroom/Actividad'
 import Landing from './tienda/Landing'
 import Producto from './tienda/Producto'
 import Pedidos from './tienda/Pedidos'
+import Productos from './tienda/Productos'
 import MarcoPublico from './tienda/MarcoPublico'
 
 const PRODUCTO = /^\/p\/([a-z0-9-]+)\/?$/
@@ -64,6 +65,8 @@ export default function App() {
     vista = m ? <MarcoPublico><Producto slug={m[1]} session={null} /></MarcoPublico>
       : ruta === '/' ? <Landing />
       : <Acceso />
+  } else if (ruta.startsWith('/gestion/productos')) {
+    vista = <Shell session={session} onLogout={logout} ancho="max-w-5xl">{session.rol === 'admin' ? <Productos /> : <p className="text-sm text-zinc-600">Esta sección es solo para administradores.</p>}</Shell>
   } else if (ruta.startsWith('/gestion/pedidos')) {
     vista = <Shell session={session} onLogout={logout} ancho="max-w-4xl">{session.rol === 'admin' ? <Pedidos /> : <p className="text-sm text-zinc-600">Esta sección es solo para administradores.</p>}</Shell>
   } else if (PRODUCTO.test(ruta)) {

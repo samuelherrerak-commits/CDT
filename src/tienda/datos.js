@@ -3,16 +3,24 @@ import { supabase } from '../lib/supabase'
 const dato = ({ data, error }) => { if (error) throw new Error(error.message); return data }
 
 // Lo que ve cualquiera (columnas públicas). Con sesión se agregan las instrucciones de pago y el reto que se desbloquea.
-const PUBLICAS = 'id, slug, tipo, titulo, resumen, descripcion, portada_url, color, beneficios, temario, precio_centavos, moneda, destacado, orden'
+const BASE = 'id, slug, tipo, titulo, resumen, descripcion, portada_url, color, beneficios, temario, precio_centavos, moneda, destacado, orden'
+const PUBLICAS = `${BASE}, duracion_dias`
 const PRIVADAS = `${PUBLICAS}, reto_id, instrucciones_pago`
 
+// Si la base aún no tiene la columna de duración (falta aplicar la migración), se lee sin ella en vez de dejar la landing vacía.
+async function leer(consulta, cols) {
+  let r = await consulta(cols)
+  if (r.error && /duracion_dias/.test(r.error.message)) r = await consulta(cols.replace(', duracion_dias', ''))
+  return dato(r)
+}
+
 export async function listarProductos() {
-  return dato(await supabase.from('productos').select(PUBLICAS).eq('publicado', true).order('orden').order('creado'))
+  return leer((c) => supabase.from('productos').select(c).eq('publicado', true).order('orden').order('titulo'), PUBLICAS)
 }
 
 /** Un producto y, si hay sesión, mi relación con él: ¿ya lo tengo? ¿tengo un pago en revisión? */
 export async function cargarProducto(slug, uid) {
-  const p = dato(await supabase.from('productos').select(uid ? PRIVADAS : PUBLICAS).eq('slug', slug).eq('publicado', true).maybeSingle())
+  const p = await leer((c) => supabase.from('productos').select(c).eq('slug', slug).eq('publicado', true).maybeSingle(), uid ? PRIVADAS : PUBLICAS)
   if (!p) return null
   if (!uid) return { producto: p, inscripcion: null, pedido: null, retoSlug: null }
   const [reto, ins, pedidos] = await Promise.all([
@@ -47,4 +55,23 @@ export async function contarPendientes() {
   const { count, error } = await supabase.from('pedidos').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente')
   if (error) throw new Error(error.message)
   return count || 0
+}
+
+// ---- administración de productos (solo rol admin; las políticas de la base lo exigen) ----
+export async function listarProductosAdmin() {
+  return dato(await supabase.from('productos').select('*').order('orden').order('titulo'))
+}
+export async function listarRetosParaProducto() {
+  return dato(await supabase.from('retos').select('id, titulo').order('titulo'))
+}
+export async function guardarProducto(id, valores) {
+  const q = supabase.from('productos')
+  const r = id ? await q.update(valores).eq('id', id).select('id').maybeSingle() : await q.insert(valores).select('id').maybeSingle()
+  if (r.error) {
+    if (/duracion_dias/.test(r.error.message)) throw new Error('Falta aplicar la migración de duración en la base de datos (supabase/migrations/20261230000001_productos_duracion.sql).')
+    if (/productos_slug_key|duplicate key/.test(r.error.message)) throw new Error('Ya existe un producto con esa dirección. Usa otra.')
+    throw new Error(r.error.message)
+  }
+  if (id && !r.data) throw new Error('No se pudo guardar: tu cuenta no es de administrador.')
+  return r.data
 }

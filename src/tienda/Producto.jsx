@@ -134,6 +134,7 @@ export default function Producto({ slug, session }) {
           <div className="tarjeta p-6 sm:p-7">
             <p className="tnum text-5xl font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>{precio(p.precio_centavos, p.moneda)}</p>
             {!gratis && <p className="mt-1 text-sm text-zinc-500">Pago único · {p.moneda}</p>}
+            {p.duracion_dias > 0 && <p className="mt-3 text-[15px] text-zinc-700">Duración: <span className="tnum font-medium">{p.duracion_dias} días</span></p>}
             <div className="mt-6">{accion}</div>
             {inscripcion && retoSlug && <Enlace href={`/retos/${retoSlug}/hoy`} className="btn-primario mt-4 w-full">Ir a mi actividad de hoy <ArrowRight className="size-4" aria-hidden /></Enlace>}
           </div>
