@@ -6,6 +6,7 @@
 const APP_ID = import.meta.env.VITE_ONESIGNAL_APP_ID
 export const pushConfigurado = !!APP_ID
 let suscrito = false
+let OSlisto = null // el SDK ya iniciado: con él se puede actuar DENTRO del toque de la persona (iPhone lo exige)
 // Qué pasó al conectar OneSignal en este aparato (lo muestra la pantalla de diagnóstico /avisos).
 const estado = { sdk: 'sin cargar', init: 'pendiente', error: '' }
 const mensajeDe = (e) => String(e?.message || e || 'error desconocido').slice(0, 200)
@@ -25,6 +26,7 @@ export function iniciarPush() {
     try {
       // Un solo service worker (sw.js) que importa el de OneSignal: no pueden convivir dos en el mismo alcance.
       await OS.init({ appId: APP_ID, serviceWorkerPath: 'sw.js', serviceWorkerParam: { scope: '/' }, notifyButton: { enable: false }, allowLocalhostAsSecureOrigin: true })
+      OSlisto = OS
       suscrito = !!OS.User.PushSubscription.optedIn
       // Si el navegador ya dio permiso (antes de conectar OneSignal, por ejemplo), el aviso de "Activar" no sale y nada
       // suscribiría el aparato: se suscribe aquí. Sin permiso previo no se hace nada (no se pide permiso por sorpresa).
@@ -60,19 +62,34 @@ let pendiente = Promise.resolve(true)
 /** Resultado de la última suscripción en curso (para avisar si falló sin haber bloqueado la pantalla). */
 export const suscripcionPendiente = () => pendiente
 
+/** Espera (hasta 6 s) a que la suscripción tenga su código de entrega: sin él, el aparato no recibe nada. */
+async function esperarCodigo(OS) {
+  for (let i = 0; i < 20; i++) {
+    if (OS.User.PushSubscription.token) return true
+    await new Promise((r) => setTimeout(r, 300))
+  }
+  return !!OS.User.PushSubscription.token
+}
+
 /**
- * Pide el permiso de notificaciones. El permiso se pide DIRECTO con la API del navegador, dentro del toque de la persona:
- * en iPhone (app instalada) es la única forma fiable, y pasar por la cola del SDK podía dejar el botón sin respuesta.
- * Con permiso dado, la suscripción en OneSignal sigue en segundo plano.
+ * Pide el permiso y registra el aparato. Se llama directamente desde el toque del botón.
+ * iPhone solo deja crear la suscripción push dentro del mismo toque (no después de un "await" ni de otra tarea), así que
+ * con el SDK ya listo se llama a optIn() de OneSignal de inmediato: él pide el permiso, registra el service worker y suscribe.
+ * Si el SDK aún no está listo, se pide el permiso con la API del navegador y se suscribe después (puede fallar en iPhone).
  */
-export async function pedirPermisoPush() {
-  if (typeof Notification === 'undefined') return 'unsupported'
-  const r = await new Promise((resolver) => {
+export function pedirPermisoPush() {
+  if (typeof Notification === 'undefined') return Promise.resolve('unsupported')
+  if (APP_ID && OSlisto) {
+    const OS = OSlisto
+    let intento
+    try { intento = Promise.resolve(OS.User.PushSubscription.optIn()) } catch (e) { intento = Promise.reject(e) } // síncrono: dentro del toque
+    pendiente = intento.then(async () => { suscrito = !!OS.User.PushSubscription.optedIn; return suscrito && (await esperarCodigo(OS)) }, () => false)
+    return intento.then(() => Notification.permission, () => Notification.permission)
+  }
+  return new Promise((resolver) => {
     try { const p = Notification.requestPermission(resolver); if (p && typeof p.then === 'function') p.then(resolver, () => resolver(Notification.permission)) }
     catch { resolver(Notification.permission) }
-  })
-  if (r === 'granted' && APP_ID) pendiente = suscribirPush()
-  return r
+  }).then((r) => { if (r === 'granted' && APP_ID) pendiente = suscribirPush(); return r })
 }
 
 /** Estado de los avisos en ESTE aparato, para la pantalla /avisos. Nunca se queda colgada (8 s) y no devuelve correos ni claves. */
