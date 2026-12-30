@@ -25,7 +25,8 @@ await db.exec(`
   create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}', email_confirmed_at timestamptz);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub', '')::uuid $$;
   grant usage on schema auth, public to anon, authenticated, service_role;
-  grant execute on function auth.uid() to anon, authenticated;`)
+  grant execute on function auth.uid() to anon, authenticated;
+  create schema vault; create table vault.decrypted_secrets (name text, decrypted_secret text);`)
 for (const f of readdirSync(join(raiz, 'migrations')).sort()) await db.exec(readFileSync(join(raiz, 'migrations', f), 'utf8'))
 await db.exec(readFileSync(join(raiz, 'seed.sql'), 'utf8'))
 
@@ -308,6 +309,28 @@ const desp = { act: (await q(`select count(*)::int c from actividades where reto
 ok('actualizar: vuelve a dejar el título y las láminas del día 2', (await q(`select titulo, jsonb_array_length(medios) m from actividades where reto_id = $1 and dia = 2`, [RETO]))[0].titulo !== 'VIEJO')
 ok('actualizar: quita el día huérfano sin entregas (el 11) y deja 21 actividades', desp.act === 21 && (await q(`select 1 from actividades where reto_id = $1 and dia = 11`, [RETO])).length === 0, JSON.stringify([antes, desp]))
 ok('actualizar: no toca inscripciones ni entregas', desp.ent === antes.ent && desp.ins === antes.ins, JSON.stringify([antes, desp]))
+
+
+// --- secreto de la programación de avisos (vive en el vault) ---
+await admin()
+await q(`insert into vault.decrypted_secrets values ('aviso_secret', 'abc123')`)
+await db.exec('set role service_role')
+const sOk = (await q(`select aviso_secreto_ok('abc123') r`))[0].r, sMal = (await q(`select aviso_secreto_ok('otro') r`))[0].r, sVacio = (await q(`select aviso_secreto_ok('') r, aviso_secreto_ok(null) n`))[0]
+await admin()
+ok('secreto de avisos: el correcto pasa y uno distinto, vacío o nulo no', sOk === true && sMal === false && sVacio.r === false && sVacio.n === false, JSON.stringify([sOk, sMal, sVacio]))
+await como(ID.ana); await falla('secreto de avisos: una alumna no puede probar secretos', `select aviso_secreto_ok('abc123')`, /permission denied/)
+await anonimo(); await falla('secreto de avisos: el público tampoco', `select aviso_secreto_ok('abc123')`, /permission denied/)
+await admin()
+
+
+// --- clave de OneSignal en el vault: solo la lee el servidor ---
+await admin()
+await q(`insert into vault.decrypted_secrets values ('onesignal_api_key', 'clave-de-prueba')`)
+await db.exec('set role service_role'); const cl = (await q(`select onesignal_clave() c`))[0].c; await admin()
+ok('clave de OneSignal: el servidor la lee', cl === 'clave-de-prueba')
+await como(ID.ana); await falla('clave de OneSignal: una alumna no puede leerla', `select onesignal_clave()`, /permission denied/)
+await anonimo(); await falla('clave de OneSignal: el público tampoco', `select onesignal_clave()`, /permission denied/)
+await admin()
 
 console.log(fallos ? `\n${fallos} prueba(s) fallaron` : '\nTodas las pruebas pasaron')
 process.exit(fallos ? 1 : 0)

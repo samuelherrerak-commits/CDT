@@ -23,9 +23,10 @@ export function armarAviso(f: Fila, momento: Momento, sitio: string) {
 
 type Opciones = { filas: Fila[]; momento: Momento; appId: string; apiKey: string; sitio: string; fetchFn?: typeof fetch; paralelo?: number }
 
-/** Manda un aviso por persona (cada uno lleva su día y su racha) en tandas pequeñas. Devuelve solo conteos: nunca correos. */
+/** Manda un aviso por persona (cada uno lleva su día y su racha) en tandas pequeñas. Devuelve solo conteos: nunca correos.
+ *  `sin_dispositivo`: la persona no tiene las notificaciones activadas (OneSignal acepta la petición pero no entrega nada). */
 export async function enviarAvisos({ filas, momento, appId, apiKey, sitio, fetchFn = fetch, paralelo = 8 }: Opciones) {
-  let enviados = 0, fallidos = 0
+  let enviados = 0, fallidos = 0, sinDispositivo = 0
   for (let i = 0; i < filas.length; i += paralelo) {
     await Promise.all(filas.slice(i, i + paralelo).map(async (f) => {
       const a = armarAviso(f, momento, sitio)
@@ -35,9 +36,12 @@ export async function enviarAvisos({ filas, momento, appId, apiKey, sitio, fetch
           headers: { 'Content-Type': 'application/json', Authorization: `Key ${apiKey}` },
           body: JSON.stringify({ app_id: appId, target_channel: 'push', include_aliases: { external_id: [f.email.toLowerCase()] }, headings: a.headings, contents: a.contents, url: a.url, ttl: 43200 }),
         })
-        if (r.ok) enviados++; else fallidos++
+        if (!r.ok) { fallidos++; return }
+        // OneSignal responde 200 aun cuando no hay a quién entregar (sin dispositivo suscrito): entonces no trae `id`.
+        const cuerpo = await r.json?.().catch(() => null)
+        if (cuerpo && typeof cuerpo.id === 'string' && cuerpo.id !== '') enviados++; else if (cuerpo) sinDispositivo++; else enviados++
       } catch { fallidos++ }
     }))
   }
-  return { total: filas.length, enviados, fallidos }
+  return { total: filas.length, enviados, sin_dispositivo: sinDispositivo, fallidos }
 }

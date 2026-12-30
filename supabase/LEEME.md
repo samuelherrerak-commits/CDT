@@ -55,13 +55,12 @@ Cada persona se identifica en OneSignal con su correo (`external_id`) al abrir e
 - **7:00 a.m. Caracas:** "Día N: título. Ya está lista tu actividad de hoy."
 - **7:00 p.m. Caracas:** solo a quien aún no hizo su día.
 
-Para activarlos (los secretos los pones tú, nunca en el chat ni en el repositorio):
-1. Ejecuta la migración `20261230000002_avisos_diarios.sql` en el SQL Editor.
-2. En OneSignal crea una **clave REST nueva** y borra la que se pegó en el chat.
-3. Guarda los secretos: `supabase secrets set ONESIGNAL_API_KEY=... ONESIGNAL_APP_ID=240d794e-bc3d-46c3-96c4-5b9180424f31 AVISO_SECRET=<cadena larga aleatoria>`.
-4. Despliega la función sin verificación de JWT (la protege `AVISO_SECRET`): `supabase functions deploy avisos-diarios --no-verify-jwt`.
-5. Activa las extensiones `pg_cron` y `pg_net` y ejecuta `supabase/avisos/programar.sql` (cambiando `TU_SECRETO` por el mismo `AVISO_SECRET`).
-6. Prueba una vez a mano: `curl -X POST <url>/functions/v1/avisos-diarios -H "x-aviso-secret: ..." -d '{"momento":"manana"}'`. Responde cuántos avisos salieron.
+Estado en el proyecto MTH: función `avisos-diarios` desplegada, `pg_cron` programado (7 a.m. y 7 p.m. de Caracas) y probado de punta a punta. Para montarlo en otro proyecto:
+1. Aplica las migraciones `20261230000002` (a quién avisar), `20261230000003` (secreto de la llamada) y `20261230000004` (clave de OneSignal en el vault).
+2. Activa `pg_cron` y `pg_net`, y ejecuta `supabase/avisos/programar.sql`. El secreto de la llamada lo genera la propia base en el vault; nadie lo ve.
+3. Guarda la clave REST de OneSignal **o** como secreto de la función (`ONESIGNAL_API_KEY`, en el panel) **o** en el vault: `select vault.create_secret('<clave>', 'onesignal_api_key');`. Nunca en el repositorio.
+4. Despliega `supabase/functions/avisos-diarios` sin verificación de JWT (la protege el secreto del vault).
+5. Prueba: `select net.http_post(...)` como en `programar.sql`, y lee la respuesta en `net._http_response` **en otra consulta** (pg_net envía al terminar la transacción). Responde `enviados`, `sin_dispositivo` (la persona no tiene notificaciones activadas) y `fallidos`.
 Pruebas: `node --test supabase/functions/avisos-diarios/enviar.test.mjs` y, en `supabase/pruebas`, `npm test`.
 
 ## Lo que falta

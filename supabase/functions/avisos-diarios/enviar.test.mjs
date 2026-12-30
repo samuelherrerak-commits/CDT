@@ -24,9 +24,9 @@ test('el slug va codificado en la URL', () => assert.equal(armarAviso(fila({ ret
 
 test('enviarAvisos: un POST por persona, con la clave en la cabecera y el correo en minúsculas como external_id', async () => {
   const llamadas = []
-  const fetchFn = async (url, init) => { llamadas.push({ url, init }); return { ok: true } }
+  const fetchFn = async (url, init) => { llamadas.push({ url, init }); return { ok: true, json: async () => ({ id: 'abc' }) } }
   const r = await enviarAvisos({ filas: [fila(), fila({ email: 'luis@mail.com', nombre: 'Luis' })], momento: 'manana', appId: 'APP', apiKey: 'CLAVE', sitio: 'https://s.test', fetchFn })
-  assert.deepEqual(r, { total: 2, enviados: 2, fallidos: 0 })
+  assert.deepEqual(r, { total: 2, enviados: 2, sin_dispositivo: 0, fallidos: 0 })
   assert.equal(llamadas.length, 2)
   assert.equal(llamadas[0].url, 'https://api.onesignal.com/notifications?c=push')
   assert.equal(llamadas[0].init.headers.Authorization, 'Key CLAVE')
@@ -36,13 +36,19 @@ test('enviarAvisos: un POST por persona, con la clave en la cabecera y el correo
 })
 test('enviarAvisos: cuenta los fallos (HTTP o red) y el resultado no contiene correos', async () => {
   let n = 0
-  const fetchFn = async () => { n++; if (n === 1) return { ok: false }; if (n === 2) throw new Error('red'); return { ok: true } }
+  const fetchFn = async () => { n++; if (n === 1) return { ok: false }; if (n === 2) throw new Error('red'); return { ok: true, json: async () => ({ id: 'x' }) } }
   const r = await enviarAvisos({ filas: [fila(), fila(), fila()], momento: 'tarde', appId: 'A', apiKey: 'K', sitio: 'https://s.test', fetchFn, paralelo: 1 })
-  assert.deepEqual(r, { total: 3, enviados: 1, fallidos: 2 })
+  assert.deepEqual(r, { total: 3, enviados: 1, sin_dispositivo: 0, fallidos: 2 })
   assert.doesNotMatch(JSON.stringify(r), /@/)
 })
 test('enviarAvisos: sin filas no llama a nadie', async () => {
   let n = 0
   const r = await enviarAvisos({ filas: [], momento: 'manana', appId: 'A', apiKey: 'K', sitio: 'https://s.test', fetchFn: async () => { n++; return { ok: true } } })
-  assert.deepEqual(r, { total: 0, enviados: 0, fallidos: 0 }); assert.equal(n, 0)
+  assert.deepEqual(r, { total: 0, enviados: 0, sin_dispositivo: 0, fallidos: 0 }); assert.equal(n, 0)
+})
+
+test('enviarAvisos: si OneSignal acepta (200) pero no entrega (sin id), cuenta "sin dispositivo", no "enviado"', async () => {
+  const fetchFn = async () => ({ ok: true, json: async () => ({ id: '', errors: ['All included players are not subscribed'] }) })
+  const r = await enviarAvisos({ filas: [fila(), fila()], momento: 'manana', appId: 'A', apiKey: 'K', sitio: 'https://s.test', fetchFn })
+  assert.deepEqual(r, { total: 2, enviados: 0, sin_dispositivo: 2, fallidos: 0 })
 })
