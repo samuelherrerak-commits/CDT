@@ -1,0 +1,616 @@
+{
+ "id": "gratitud-2026",
+ "titulo": "Reto de la Gratitud 2026",
+ "subtitulo": "28 días para practicar el agradecimiento",
+ "coach": "Johanna Rodríguez",
+ "duracion_dias": 28,
+ "bienvenida": "Por cuarta vez nos encontramos para fortalecer el hábito de la gratitud en nuestra vida y así poder experimentar la magia de la palabra ¡Gracias! A través de este espacio daremos vida a esta experiencia con la lectura del libro La Magia de Rhonda Byrne, con mis aderezos. ¡Gracias! por aceptar este llamado: hacerlo en grupo permite que seamos una contribución mutua y de aprendizaje colectivo. Te ofrezco el regalo de caminar juntos para que la gratitud te impregne con muchas bendiciones. Eres bienvenid@, únete al reto. Nos vemos mañana dando ¡Gracias! al despertar.",
+ "etapas": [
+  {
+   "id": 1,
+   "titulo": "Contar las bendiciones",
+   "desde": 1,
+   "hasta": 7,
+   "objetivo": "Hacer de la lista diaria de 10 bendiciones un hábito, y aprender a agradecer también lo difícil."
+  },
+  {
+   "id": 2,
+   "titulo": "Agradecer por adelantado",
+   "desde": 8,
+   "hasta": 22,
+   "objetivo": "Agradecer lo que todavía no ha pasado, como si ya hubiera salido bien: el día, la salud, la lista de 10 deseos."
+  },
+  {
+   "id": 3,
+   "titulo": "Dar con gratitud",
+   "desde": 23,
+   "hasta": 28,
+   "objetivo": "Usar la gratitud para entregar a otros, incluso lo que más atesoramos. Son los seis últimos ejercicios del reto."
+  }
+ ],
+ "dias": [
+  {
+   "n": 1,
+   "titulo": "Enumeremos bendiciones",
+   "estado": "completo",
+   "instrucciones": [
+    "**Lo primero** que harás al levantarte es una lista de **diez bendiciones** en tu vida por las que estés agradecido.",
+    "**Escribe por qué estás agradecido** por cada bendición.",
+    "**Relee la lista,** mentalmente o en voz alta. Cuando llegues al final de cada punto, **di la palabra mágica**, gracias, gracias, gracias, y siente la gratitud por esa bendición con la máxima intensidad posible.",
+    "**Repite** los tres primeros pasos de este ejercicio mágico cada mañana **durante los próximos 27 días.**"
+   ],
+   "pregunta": "¿Pudiste hacer, aunque sea, tu primera lista de bendiciones?",
+   "opciones": [
+    "Sí",
+    "No"
+   ],
+   "audios": [
+    "a05"
+   ],
+   "etapa": 1
+  },
+  {
+   "n": 2,
+   "titulo": "La Piedra Mágica",
+   "estado": "completo",
+   "preparacion": "Para el día de mañana en la noche vas a necesitar una piedra (puede ser una piedra playera o plana; lo más importante es que quepa en tu mano). La vas a estar usando todas las noches, para dar gracias por lo más importante que ha ocurrido durante el día antes de irte a dormir. Asegúrate de tenerla en tu mesa de noche o en tu almohada.",
+   "instrucciones": [
+    "**Repite los pasos del uno al tres del Ejercicio Mágico Número 1** – Enumera Tus Bendiciones: Haz una lista de diez bendiciones. Escribe por qué estás agradecido. Relee tu lista, y al final de cada bendición di gracias, gracias, gracias, y siente la gratitud por esa bendición con la máxima intensidad posible.",
+    "**Busca una Piedra Mágica** y ponla al lado de tu cama. Esta noche, antes de irte a dormir, **toma tu Piedra Mágica en la mano** y piensa en lo mejor que te ha pasado hoy.",
+    "**Di la palabra mágica, gracias,** por lo mejor que te ha sucedido hoy.",
+    "**Repite el ejercicio de la Piedra Mágica cada noche durante los siguientes 26 días.**"
+   ],
+   "audios": [
+    "a06"
+   ],
+   "etapa": 1
+  },
+  {
+   "n": 3,
+   "titulo": "Relaciones Mágicas",
+   "estado": "completo",
+   "instrucciones": [
+    "**Repite los pasos del uno al tres del Ejercicio Mágico Número 1** – Enumera Tus Bendiciones: Haz una lista de diez bendiciones. Escribe por qué estás agradecido. Relee tu lista, y al final de cada bendición di gracias, gracias, gracias, y siente la gratitud por esa bendición con la máxima intensidad posible.",
+    "**Elige tres de tus relaciones más cercanas y escoge una foto de cada persona.**",
+    "Con la foto delante de ti, **escribe** en tu diario o en tu ordenador **cinco razones por las que estás agradecido a cada una de esas personas.**",
+    "**Inicia cada frase con la palabra mágica, gracias,** incluye su nombre, y la razón específica por la que le estás agradecido.",
+    "**Lleva encima las tres fotos durante el día de hoy,** o ponlas en un lugar donde puedas verlas a menudo. Míralas al menos tres veces, habla con la persona de cada foto, y dale las gracias diciendo la palabra mágica, gracias, y su nombre: Gracias, XXXX.",
+    "**Antes de irte a dormir, toma tu Piedra Mágica en la mano y di la palabra mágica, gracias,** por lo mejor que te haya sucedido durante el día."
+   ],
+   "audios": [
+    "a07",
+    "a03"
+   ],
+   "etapa": 1
+  },
+  {
+   "n": 4,
+   "titulo": "Salud Mágica",
+   "estado": "completo",
+   "frase": "El regalo de la salud me mantiene viv@",
+   "instrucciones": [
+    "**Repite los pasos del uno al tres del Ejercicio Mágico Número 1** – Enumera Tus Bendiciones: Haz una lista de diez bendiciones. Escribe por qué estás agradecido. Relee tu lista, y al final de cada bendición di gracias, gracias, gracias, y siente tanto agradecimiento por esa bendición como te sea posible.",
+    "**Escribe en una hoja o en una ficha estas palabras: EL REGALO DE LA SALUD ME MANTIENE CON VIDA.**",
+    "**Coloca la hoja con tus palabras escritas en un lugar donde hoy puedas verla con frecuencia.**",
+    "**Lee las palabras muy despacio, al menos cuatro veces,** y ¡siente todo el agradecimiento que puedas por el precioso don de la salud!",
+    "**Antes de irte a dormir, toma tu Piedra Mágica** en la mano y di la palabra mágica, gracias, por lo mejor que te haya sucedido durante el día."
+   ],
+   "audios": [
+    "a08",
+    "a09",
+    "a12"
+   ],
+   "etapa": 1
+  },
+  {
+   "n": 5,
+   "titulo": "Dinero Mágico",
+   "estado": "completo",
+   "frase": "Gracias por todo el dinero que me han dado a lo largo de la vida.",
+   "instrucciones": [
+    "**Repite los pasos del uno al tres del Ejercicio Mágico Número 1** – Enumera Tus Bendiciones: Haz una lista de diez bendiciones. Escribe por qué estás agradecido. Relee tu lista, y al final de cada bendición di gracias, gracias, gracias, y siente agradecimiento por cada bendición.",
+    "**Siéntate y dedica unos minutos a recordar tu infancia y todas las cosas que recibiste,** que te las dieron sin que tuvieras que pagar nada.",
+    "**Por cada recuerdo que tengas de recibir algo sin tener que pagar nada,** di y siente la palabra mágica, **gracias,** de todo corazón.",
+    "**Toma un billete de dólar** o de cinco euros, o algún otro billete pequeño, y escribe en letras grandes y en negrita en un Post-it que engancharás al billete: **GRACIAS POR TODO EL DINERO QUE ME HAN DADO A LO LARGO DE LA VIDA.**",
+    "Hoy, **lleva contigo tu Billete Mágico,** y al menos una vez por la mañana y otra por la tarde, o todas las veces que quieras, **sácalo y tenlo en las manos. Lee las palabras que has escrito** y siente verdadero agradecimiento por la abundancia de dinero que has recibido.",
+    "**A partir de hoy,** pon tu **Billete Mágico en algún lugar donde** puedas verlo todos los días para recordarte que sigas agradecido por la abundancia de dinero que has recibido en tu vida.",
+    "**Esta noche,** antes de irte a dormir, **sostén tu Piedra Mágica en una mano,** y di la palabra mágica, gracias, por lo mejor que te haya pasado durante el día."
+   ],
+   "audios": [
+    "a13",
+    "a14",
+    "a15"
+   ],
+   "etapa": 1
+  },
+  {
+   "n": 6,
+   "titulo": "Funciona como Magia",
+   "estado": "completo",
+   "instrucciones": [
+    "**Repite los pasos del uno al tres del Ejercicio Mágico Número 1** – Enumera Tus Bendiciones: Haz una lista de diez bendiciones. Escribe por qué estás agradecido. Relee tu lista, y al final de cada bendición di gracias, gracias, gracias, y siente tanto agradecimiento por esa bendición como te sea posible.",
+    "**Cuando estés en el trabajo hoy,** imagina que tienes un jefe invisible siguiéndote a todos lados y tomando nota de cada vez que encuentres algo por lo que estás agradecido. **Tu tarea hoy será encontrar el mayor número de cosas que agradecer.**",
+    "Haz que tu jefe tome nota cada vez que encuentres algo por lo que estás agradecido, diciéndole: **Estoy tan agradecido por _____, y siéntete lo más agradecido que puedas.**",
+    "**Antes de irte a dormir, toma tu Piedra Mágica** en la mano y di la palabra mágica, gracias, por lo mejor que te haya sucedido durante el día."
+   ],
+   "audios": [
+    "a16",
+    "a17"
+   ],
+   "etapa": 1
+  },
+  {
+   "n": 7,
+   "titulo": "La Salida Mágica de la Negatividad",
+   "estado": "completo",
+   "instrucciones": [
+    "**Enumera Tus Bendiciones.** Haz una lista de diez bendiciones. Escribe por qué estás agradecido. Relee tu lista, y al final de cada bendición di gracias, gracias, gracias, y siente la gratitud por esa bendición con la máxima intensidad posible.",
+    "**Elige un problema** o situación negativa de tu vida **que te urja resolver.**",
+    "**Escribe diez cosas por las que estás agradecido** en esa situación negativa.",
+    "**Al final de tu lista escribe:** Gracias, gracias, gracias, por la solución perfecta.",
+    "**Y sólo por hoy,** intenta pasar un día sin decir nada negativo. Si te das cuenta de que estás pensando o diciendo algo negativo, utiliza el salvavidas. Párate inmediatamente y di: Pero he de decir que estoy verdaderamente agradecido por _________ .",
+    "**Antes de irte a dormir, toma tu Piedra Mágica** en la mano y di la palabra mágica, gracias, por lo mejor que te haya sucedido durante el día."
+   ],
+   "pregunta": "¿Qué es la adversidad para ti?",
+   "etapa": 1
+  },
+  {
+   "n": 8,
+   "titulo": "El Ingrediente Mágico",
+   "estado": "completo",
+   "instrucciones": [
+    "**Enumera Tus Bendiciones.** Haz una lista de diez bendiciones. Escribe por qué estás agradecido. Relee tu lista, y al final de cada bendición di gracias, gracias, gracias, y siente la gratitud por esa bendición con la máxima intensidad posible.",
+    "**Hoy, antes de comer o beber cualquier cosa, mira un momento lo que vas a comer o beber, y di mentalmente o en voz alta la palabra mágica, ¡gracias!** Si quieres puedes espolvorear tu comida o bebida con polvos mágicos.",
+    "**Hoy, antes de irte a dormir, toma tu Piedra Mágica** en la mano, y di la palabra mágica, gracias, por lo mejor que te ha pasado durante el día."
+   ],
+   "intro": "Hoy la tónica cambia y vamos a esparcir polvos mágicos.",
+   "audios": [
+    "a18",
+    "a19"
+   ],
+   "etapa": 2
+  },
+  {
+   "n": 9,
+   "titulo": "Por completar",
+   "estado": "pendiente",
+   "etapa": 2
+  },
+  {
+   "n": 10,
+   "titulo": "Por completar",
+   "estado": "pendiente",
+   "etapa": 2
+  },
+  {
+   "n": 11,
+   "titulo": "Por completar",
+   "estado": "pendiente",
+   "etapa": 2
+  },
+  {
+   "n": 12,
+   "titulo": "Por completar",
+   "estado": "pendiente",
+   "etapa": 2
+  },
+  {
+   "n": 13,
+   "titulo": "Haz Realidad todos tus Deseos",
+   "estado": "completo",
+   "instrucciones": [
+    "**Enumera Tus Bendiciones.** Haz una lista de diez bendiciones. Escribe por qué estás agradecido. Relee tu lista, y al final de cada bendición di gracias, gracias, gracias, y siente la gratitud por esa bendición con la máxima intensidad posible.",
+    "**Siéntate** delante de tu ordenador o toma un bolígrafo y tu diario **y haz una lista de tus diez deseos principales.** Escribe gracias tres veces antes de cada uno, como si ya lo hubieras recibido. Por ejemplo: Gracias, gracias, gracias por tu deseo.",
+    "**Usa tu imaginación para responder** mentalmente a **las siguientes preguntas, como si ya hubieras recibido cada uno de tus diez deseos:**\n- ¿Qué emociones sentiste cuando recibiste tu deseo?\n- ¿Quién fue la primera persona a la que le dijiste que habías recibido tu deseo y cómo se lo dijiste?\n- ¿Cuál fue la primera cosa que hiciste que te pareció genial al recibir tu deseo? Descríbela mentalmente con todos los detalles que puedas."
+   ],
+   "etapa": 2
+  },
+  {
+   "n": 14,
+   "titulo": "Que tengas un Día Mágico",
+   "estado": "completo",
+   "instrucciones": [
+    "**Enumera Tus Bendiciones:** Haz una lista de diez bendiciones. Escribe por qué estás agradecido. Relee tu lista, y al final de cada bendición di gracias, gracias, gracias, y siente tanto agradecimiento por esa bendición como te sea posible.",
+    "**Revisa mentalmente tus planes para el día y la noche,** hasta la hora de irte a la cama. Con cada plan o acontecimiento, di la palabra mágica, gracias, porque ha ido bien. Imagina que dices gracias al final del día, y que estás inmensamente agradecido porque ha salido a la perfección.",
+    "Cuando hayas terminado de dar las gracias por todos los planes que te han salido maravillosamente bien en el día de hoy, termina el ejercicio mágico diciendo: **¡Y gracias por las buenas noticias que voy a recibir hoy!**",
+    "Hoy antes de irte a dormir, toma tu Piedra Mágica en la mano, y di la palabra mágica, gracias, por lo mejor que te ha pasado durante el día."
+   ],
+   "extras": [
+    {
+     "titulo": "Para imprimir o escribir: agradecer por anticipado",
+     "texto": "Antes de que el sol termine de despertar,\nya doy gracias por lo bueno que hoy va a pasar.\nCada paso, cada encuentro y cada solución,\nlos recibo con magia y abierto el corazón.\n¡Gracias, gracias, gracias por este día perfecto!"
+    },
+    {
+     "titulo": "Oración corta para un día mágico",
+     "texto": "Hoy elijo agradecer por adelantado cada instante de este día. Gracias por los caminos que se abren, por las respuestas que llegan sin esfuerzo y por las sorpresas bonitas que ya vienen en camino. Confío en que todo obra a mi favor y recibo esta jornada con alegría, paz y certeza. Gracias, gracias, gracias."
+    }
+   ],
+   "audios": [
+    "a22"
+   ],
+   "etapa": 2
+  },
+  {
+   "n": 15,
+   "titulo": "La gratitud y el corazón",
+   "estado": "parcial",
+   "reflexion": "Cuando nuestro corazón se siente agradecido, es decir, con gracia, no nos volvemos locos de ego, de necesidad de SER, sino de ser, y nuestra presencia es simple pero poderosa, amorosa y hasta encantadora.",
+   "audios": [
+    "a23"
+   ],
+   "falta": "Falta la lámina del ejercicio del día 15.",
+   "etapa": 2
+  },
+  {
+   "n": 16,
+   "titulo": "Magia y Milagros en la Salud",
+   "estado": "completo",
+   "intro": "Hoy volvemos a los temas básicos, pero en modo futuro: se trata de volver a la salud.",
+   "instrucciones": [
+    "**Enumera Tus Bendiciones.** Haz una lista de diez bendiciones. Escribe por qué estás agradecido. Relee tu lista, y al final de cada bendición di **gracias, gracias, gracias,** y siente la gratitud por esa bendición con la máxima intensidad posible.",
+    "**Recuerda tres ocasiones** distintas en tu vida en que te sintieras de maravilla y agradece sinceramente esos momentos.",
+    "Piensa en **cinco funciones corporales que estén bien,** y agradece cada una de ellas.",
+    "**Elige una cosa** de tu cuerpo o de tu salud **que desees mejorar,** y dedica un minuto a visualizarte en el estado de salud o corporal ideal. Luego da gracias por ese estado ideal.",
+    "Hoy antes de irte a dormir, toma tu **Piedra Mágica** en la mano, y di la palabra mágica, gracias, por lo mejor que te ha pasado durante el día."
+   ],
+   "pregunta": "A modo de reflexión, ¿cuánto dedicas a cultivar tu salud?",
+   "opciones": [
+    "Nada",
+    "Un poco",
+    "Regular",
+    "Mucho"
+   ],
+   "audios": [
+    "a24"
+   ],
+   "etapa": 2
+  },
+  {
+   "n": 17,
+   "titulo": "El Cheque Mágico",
+   "estado": "completo",
+   "instrucciones": [
+    "**Enumera Tus Bendiciones.** Haz una lista de diez bendiciones. Escribe por qué estás agradecido. Relee tu lista, y al final de cada bendición di gracias, gracias, gracias, y siente la gratitud por esa bendición con la máxima intensidad posible.",
+    "**Rellena tu Cheque Mágico** con la cantidad de dinero que deseas recibir, tu nombre y la fecha de hoy.",
+    "**Ten tu Cheque Mágico en las manos** e imagina que compras esa cosa específica para la que quieres el dinero. Siente tanta felicidad y agradecimiento como te sea posible por haberlo recibido.",
+    "Hoy, **lleva encima el Cheque Mágico** o ponlo en un sitio donde puedas verlo a menudo. Al menos dos veces más, toma el cheque en tus manos e **imagínate utilizando el dinero para lo que deseas,** y siente tanta felicidad y agradecimiento como si lo estuvieras haciendo realmente.",
+    "Hoy, al final del día deposita tu Cheque Mágico en un lugar destacado donde puedas verlo a diario. Cuando hayas recibido el dinero de tu cheque, o el objeto en el que te lo querías gastar, cambia el monto del cheque por otra cantidad para conseguir otra cosa que desees, y repite los pasos del 2 al 4.",
+    "Hoy antes de irte a dormir, toma tu Piedra Mágica en la mano, y di la palabra mágica, gracias, por lo mejor que te ha pasado durante el día."
+   ],
+   "nota": "Descarga una copia de El Cheque Mágico en www.thesecret.tv/magiccheck, luego escribe la fecha, tu nombre y la cantidad que deseas recibir en la moneda que quieras.",
+   "audios": [
+    "a25"
+   ],
+   "etapa": 2
+  },
+  {
+   "n": 18,
+   "titulo": "Somos más que nuestras circunstancias",
+   "estado": "parcial",
+   "reflexion": "Bendiciones que nos recuerdan que somos mucho más que nuestras circunstancias.",
+   "audios": [
+    "a26",
+    "a27"
+   ],
+   "falta": "Falta la lámina del ejercicio del día 18.",
+   "etapa": 2
+  },
+  {
+   "n": 19,
+   "titulo": "Por completar",
+   "estado": "pendiente",
+   "audios": [
+    "a28",
+    "a29"
+   ],
+   "falta": "Hay dos audios, pero falta la lámina del ejercicio del día 19.",
+   "etapa": 2
+  },
+  {
+   "n": 20,
+   "titulo": "La Magia del Corazón",
+   "estado": "completo",
+   "instrucciones": [
+    "**Enumera Tus Bendiciones.** Haz una lista de diez bendiciones. Escribe por qué estás agradecid@, al releerlas, di **“gracias, gracias, gracias”** sintiendo el mayor agradecimiento posible.",
+    "**Anclar la atención en el corazón:** Lleva tu mente y tu mano a la zona del corazón, cierra los ojos y repite mentalmente «gracias» para entrenar la sensación.",
+    "**Lista de los diez deseos:** Realiza una lista de 10 deseos. En cada uno de tus diez deseos principales, cierra los ojos, enfócate en el corazón y di «gracias» despacio.",
+    "**Cierre nocturno, hoy día de noche buena:** Antes de dormir, sostén tu piedra mágica y agradece por lo mejor que te ocurrió en el día."
+   ],
+   "extras": [
+    {
+     "titulo": "La Coherencia Cardíaca en Navidad",
+     "texto": "Regálate calma este 24 de diciembre: 5 claves de la Coherencia Cardíaca.\n¿Qué es? Es una técnica sencilla que sincroniza tu respiración con los latidos de tu corazón para equilibrar tu sistema nervioso.\n¿Qué hace? Calma, reduce el estrés, la ansiedad y el cansancio.\n¿Cómo hacerla? Practicando mucho.\nLa regla de oro (5-5). Inhala suave durante 5 segundos y exhala durante 5 segundos, sin hacer pausas, logrando unas 6 respiraciones por minuto.\nUn toque navideño especial para hoy: practicar la gratitud cuando estés en la cena de Navidad. No temas, invita a que te acompañen y no importa si te ven raro... Mientras respiran, llevan su atención al pecho y evocan un sentimiento de gratitud, cariño o paz por quienes les rodean. Solo 5 minutos bastan. Pueden practicarla antes de la cena de Nochebuena o al despertar mañana para disfrutar el presente con mayor serenidad.\nTe regalo el audio adjunto para practicar juntos en 1 minuto."
+    }
+   ],
+   "audios": [
+    "a30",
+    "a31",
+    "a32"
+   ],
+   "etapa": 2
+  },
+  {
+   "n": 21,
+   "titulo": "Magníficos Resultados",
+   "estado": "completo",
+   "intro": "Qué regalo tan hermoso que hoy, 25 de diciembre, nos toque practicar el ejercicio de agradecer por adelantado para que todo fluya en armonía, amor y paz.",
+   "instrucciones": [
+    "**Tus 10 bendiciones navideñas:** Escribe 10 cosas por las que hoy te sientes agradecido (la familia, la salud, los amigos, este camino compartido) y di gracias, gracias, gracias por cada una.",
+    "**Elige 3 momentos importantes de hoy:** Piensa en 3 situaciones de este día en las que deseas que reine la alegría y la armonía.",
+    "**Agradécelos por adelantado:** Escríbelos como si ya hubieran salido de maravilla. Por ejemplo:\n- «¡Gracias por el magnífico resultado del almuerzo navideño en familia!»\n- «¡Gracias por el magnífico resultado de esa llamada o reencuentro especial de hoy!»\n- «¡Gracias por el magnífico resultado de mi descanso y paz en este día!»",
+    "**3 imprevistos del día:** Si surge algo inesperado hoy (una visita sorpresa, un cambio de planes, un mensaje de alguien que no esperabas), cierra los ojos un segundo y di mentalmente: «¡Gracias por el magnífico resultado de este momento inesperado!»",
+    "**Piedra Mágica antes de dormir:** Toma tu piedra esta noche y agradece por el mejor regalo o instante que te dejó esta Navidad."
+   ],
+   "pregunta": "¿A qué momento especial de hoy ya le estás agradeciendo su magnífico resultado?",
+   "audios": [
+    "a33"
+   ],
+   "etapa": 2
+  },
+  {
+   "n": 22,
+   "titulo": "Tu lista de 10 deseos",
+   "estado": "parcial",
+   "instrucciones": [
+    "**Último día de tener en mente el listado de los 10 deseos.** Antes de dormir búscalos y detente un momento para expresar GRACIAS anticipadas, viviendo como si ya lo estuvieses experimentando."
+   ],
+   "pregunta": "¿Qué descubrimientos has hecho? Si eres repitiente: ¿qué descubriste ahora que es diferente del o de los anteriores?",
+   "audios": [
+    "a34"
+   ],
+   "falta": "Falta la lámina del ejercicio del día 22.",
+   "etapa": 2
+  },
+  {
+   "n": 23,
+   "titulo": "El Aire Mágico que Respiras",
+   "estado": "completo",
+   "intro": "Dar es un desafío: algunas prácticas de entrega se basan en lo que nos sobra, lo que no nos gusta o lo que ya no queremos... Pero dar eso que más atesoramos, desprendernos de aquello a lo que estamos apegados, es un reto verdadero. De eso tratan los últimos seis ejercicios: usar la magia de la gratitud para entregar a otros.",
+   "instrucciones": [
+    "**Enumera tus bendiciones:** escribe una lista de 10 cosas por las que estés agradecido y anota el motivo. Relee cada punto y di «gracias, gracias, gracias» sintiendo el agradecimiento.",
+    "**Cinco pausas de respiración:** cinco veces a lo largo del día, detente un momento y haz cinco respiraciones conscientes, sintiendo cómo el aire entra y sale de tu cuerpo.",
+    "**Frase mágica: al terminar cada ronda, di «Gracias por el aire mágico que respiro»** (o «gracias, gracias, gracias») e imagina que te llenas de gratitud en cada inhalación.",
+    "**Cierre nocturno:** antes de dormir, sostén tu piedra mágica (si la estás usando en el reto) y agradece lo mejor que te ocurrió en el día."
+   ],
+   "etapa": 3
+  },
+  {
+   "n": 24,
+   "titulo": "La Vara Mágica (para otros)",
+   "estado": "completo",
+   "instrucciones": [
+    "**Enumera tus bendiciones:** Escribe una lista de 10 cosas por las que estés agradecido, anota el motivo y relee cada una diciendo «gracias, gracias, gracias» mientras sientes la gratitud.",
+    "**Elige a tres personas:** Selecciona a tres personas que te importen y a las que te gustaría apoyar con más salud, prosperidad, felicidad (o las tres).",
+    "**Ten sus fotos a mano:** Busca una foto (física o digital) de cada persona para enfocar tu atención.",
+    "**Aplica «La varita mágica» (una por una):** Sostén o mira la foto de la primera persona, cierra los ojos y dedica alrededor de un minuto a visualizar que recibes la noticia de que está sana, alegre o próspera, cerrando con «gracias, gracias, gracias». Repite con las otras dos.",
+    "**Cierre nocturno (Piedra mágica):** Antes de dormir, sostén tu piedra mágica y agradece por lo mejor que te ocurrió durante el día."
+   ],
+   "audios": [
+    "a35"
+   ],
+   "etapa": 3
+  },
+  {
+   "n": 25,
+   "titulo": "Hoy no es un día normal",
+   "estado": "parcial",
+   "intro": "¿Alguna vez le has pedido una señal a la vida… y sentiste que no llegó? La verdad es que el Universo te envía mensajes todo el día, pero vamos tan rápido que pasamos de largo sin verlos. Hoy juguemos a cambiar las reglas: dejemos de esperar milagros sentados y salgamos a buscar las pistas que ya están frente a nuestros ojos. Vamos a usar el ambiente como un tablero de juego para agradecer en grande.",
+   "falta": "Falta la lámina del ejercicio del día 25.",
+   "etapa": 3
+  },
+  {
+   "n": 26,
+   "titulo": "Agradece tus errores",
+   "estado": "parcial",
+   "intro": "Hoy trabajaremos con los errores, y eso es maravilloso, porque un error es un acto que se comete siempre después de que ha sucedido: ¿quién se equivoca antes de darse cuenta? Nadie. Seamos honestos… ¿cuántas veces nos hemos castigado mentalmente repitiendo «¿por qué hice eso?» o «si tan solo pudiera volver el tiempo atrás»? Cuando somos niños nos caemos mil veces para aprender a caminar y nadie nos llama fracasados. Pero de adultos nos volvemos nuestros peores jueces. Y aquí está el secreto: mientras sigamos culpándonos por un error, la vida nos repetirá la lección. Cuando lo agradecemos, el ciclo se rompe y el dolor se convierte en sabiduría. Hoy vamos a hacer alquimia emocional con nuestro pasado erróneo.",
+   "falta": "Falta la lámina del ejercicio del día 26.",
+   "etapa": 3
+  },
+  {
+   "n": 27,
+   "titulo": "Por completar",
+   "estado": "pendiente",
+   "falta": "Aún no estaba publicado en el chat.",
+   "etapa": 3
+  },
+  {
+   "n": 28,
+   "titulo": "Por completar",
+   "estado": "pendiente",
+   "falta": "Aún no estaba publicado en el chat.",
+   "etapa": 3
+  }
+ ],
+ "audios": [
+  {
+   "id": "a01",
+   "archivo": "00003037-AUDIO-2026-12-05-07-36-33.opus",
+   "dia": 0,
+   "fecha": "2026-12-05"
+  },
+  {
+   "id": "a02",
+   "archivo": "00003057-AUDIO-2026-12-05-13-22-42.opus",
+   "dia": 0,
+   "fecha": "2026-12-05"
+  },
+  {
+   "id": "a03b",
+   "archivo": "00003063-AUDIO-2026-12-05-20-32-14.m4a",
+   "dia": 0,
+   "fecha": "2026-12-05"
+  },
+  {
+   "id": "a05",
+   "archivo": "00003066-AUDIO-2026-12-05-21-04-29.m4a",
+   "dia": 1,
+   "fecha": "2026-12-05"
+  },
+  {
+   "id": "a06",
+   "archivo": "00003071-AUDIO-2026-12-05-21-12-15.m4a",
+   "dia": 2,
+   "fecha": "2026-12-05"
+  },
+  {
+   "id": "a07",
+   "archivo": "00003074-AUDIO-2026-12-05-21-14-14.opus",
+   "dia": 3,
+   "fecha": "2026-12-05"
+  },
+  {
+   "id": "a03",
+   "archivo": "00003088-AUDIO-2026-12-06-19-58-17.opus",
+   "dia": 3,
+   "fecha": "2026-12-06"
+  },
+  {
+   "id": "a08",
+   "archivo": "00003091-AUDIO-2026-12-07-08-26-51.opus",
+   "dia": 4,
+   "fecha": "2026-12-07"
+  },
+  {
+   "id": "a09",
+   "archivo": "00003092-AUDIO-2026-12-07-08-27-02.opus",
+   "dia": 4,
+   "fecha": "2026-12-07"
+  },
+  {
+   "id": "a12",
+   "archivo": "00003108-AUDIO-2026-12-07-20-36-36.opus",
+   "dia": 4,
+   "fecha": "2026-12-07"
+  },
+  {
+   "id": "a13",
+   "archivo": "00003109-AUDIO-2026-12-08-08-14-30.opus",
+   "dia": 5,
+   "fecha": "2026-12-08"
+  },
+  {
+   "id": "a14",
+   "archivo": "00003111-AUDIO-2026-12-08-18-23-24.m4a",
+   "dia": 5,
+   "fecha": "2026-12-08"
+  },
+  {
+   "id": "a15",
+   "archivo": "00003116-AUDIO-2026-12-08-18-38-08.opus",
+   "dia": 5,
+   "fecha": "2026-12-08"
+  },
+  {
+   "id": "a16",
+   "archivo": "00003118-AUDIO-2026-12-09-08-14-03.m4a",
+   "dia": 6,
+   "fecha": "2026-12-09"
+  },
+  {
+   "id": "a17",
+   "archivo": "00003125-AUDIO-2026-12-09-10-04-35.opus",
+   "dia": 6,
+   "fecha": "2026-12-09"
+  },
+  {
+   "id": "a18",
+   "archivo": "00003149-AUDIO-2026-12-11-17-42-55.opus",
+   "dia": 8,
+   "fecha": "2026-12-11"
+  },
+  {
+   "id": "a19",
+   "archivo": "00003150-AUDIO-2026-12-11-17-46-14.opus",
+   "dia": 8,
+   "fecha": "2026-12-11"
+  },
+  {
+   "id": "a22",
+   "archivo": "00003185-AUDIO-2026-12-18-08-32-50.opus",
+   "dia": 14,
+   "fecha": "2026-12-18"
+  },
+  {
+   "id": "a23",
+   "archivo": "00003195-AUDIO-2026-12-19-21-16-01.opus",
+   "dia": 15,
+   "fecha": "2026-12-19"
+  },
+  {
+   "id": "a24",
+   "archivo": "00003201-AUDIO-2026-12-20-09-58-34.opus",
+   "dia": 16,
+   "fecha": "2026-12-20"
+  },
+  {
+   "id": "a25",
+   "archivo": "00003202-AUDIO-2026-12-21-08-09-36.opus",
+   "dia": 17,
+   "fecha": "2026-12-21"
+  },
+  {
+   "id": "a26",
+   "archivo": "00003208-AUDIO-2026-12-22-07-23-30.opus",
+   "dia": 18,
+   "fecha": "2026-12-22"
+  },
+  {
+   "id": "a27",
+   "archivo": "00003209-AUDIO-2026-12-22-07-25-35.opus",
+   "dia": 18,
+   "fecha": "2026-12-22"
+  },
+  {
+   "id": "a28",
+   "archivo": "00003211-AUDIO-2026-12-23-11-41-37.opus",
+   "dia": 19,
+   "fecha": "2026-12-23"
+  },
+  {
+   "id": "a29",
+   "archivo": "00003212-AUDIO-2026-12-23-18-32-40.opus",
+   "dia": 19,
+   "fecha": "2026-12-23"
+  },
+  {
+   "id": "a30",
+   "archivo": "00003223-AUDIO-2026-12-24-09-04-39.opus",
+   "dia": 20,
+   "fecha": "2026-12-24"
+  },
+  {
+   "id": "a31",
+   "archivo": "00003224-AUDIO-2026-12-24-09-04-54.opus",
+   "dia": 20,
+   "fecha": "2026-12-24"
+  },
+  {
+   "id": "a32",
+   "archivo": "00003225-AUDIO-2026-12-24-09-04-54.opus",
+   "dia": 20,
+   "fecha": "2026-12-24"
+  },
+  {
+   "id": "a33",
+   "archivo": "00003227-AUDIO-2026-12-25-20-30-03.opus",
+   "dia": 21,
+   "fecha": "2026-12-25"
+  },
+  {
+   "id": "a34",
+   "archivo": "00003231-AUDIO-2026-12-26-20-35-20.opus",
+   "dia": 22,
+   "fecha": "2026-12-26"
+  },
+  {
+   "id": "a35",
+   "archivo": "00003242-AUDIO-2026-12-28-13-17-38.opus",
+   "dia": 24,
+   "fecha": "2026-12-28"
+  }
+ ],
+ "excluidos": [
+  "00003142-AUDIO-2026-12-11-11-07-55.opus (de otra persona)",
+  "00003234-STICKER-2026-12-26-20-41-31.webp (de otra persona)"
+ ]
+}
