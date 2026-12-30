@@ -45,6 +45,11 @@ Decisiones tomadas (se pueden cambiar): cada persona empieza el reto en **su** f
 - `retos.abierto` quedó cerrado: ya no se entra a un reto directamente, solo a través de un producto.
 - Para integrar una pasarela de pago (Stripe, PayPal, etc.) un webhook en una Edge Function debe llamar a la misma lógica de `resolver_pedido` al confirmarse el cobro.
 
+## Cargar o actualizar el contenido del Reto de la Gratitud
+- **Proyecto nuevo:** `seed.sql` crea el reto, sus etapas, las 21 actividades (con láminas y audios) y el producto.
+- **Proyecto que ya tiene el reto:** pega `actualizar-reto-gratitud.sql` en el SQL Editor. Actualiza los días que existen, crea los que faltan y quita solo los que ya no están y nadie ha entregado. No toca inscripciones ni entregas, y se puede repetir. Ojo: las respuestas guardadas por posición de paso pueden no coincidir con los pasos nuevos de un día que ya hizo alguien.
+- Ambos se generan con `python3 supabase/generar-seed.py`.
+
 ## Avisos diarios (OneSignal)
 Cada persona se identifica en OneSignal con su correo (`external_id`) al abrir el sitio. Dos veces al día `pg_cron` llama a la función Edge `avisos-diarios`, que pide a la base (`usuarios_para_aviso()`, solo para `service_role`) a quién le toca y no ha terminado, y manda un aviso por persona con su día y su racha. El aviso abre `/retos/<reto>/hoy`.
 - **7:00 a.m. Caracas:** "Día N: título. Ya está lista tu actividad de hoy."

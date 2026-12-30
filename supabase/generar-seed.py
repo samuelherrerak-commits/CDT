@@ -46,6 +46,7 @@ out = ['-- Generado por supabase/generar-seed.py desde material/gratitud/reto.js
        f"insert into retos (slug, titulo, subtitulo, descripcion, duracion_dias, estado, modo_inicio) values ({q(d['id'])}, {q(d['titulo'])}, {q(d['subtitulo'])}, {q(d['descripcion'])}, {d['duracionDias']}, 'publicado', 'individual');"]
 for e in d['etapas']:
     out.append(f"insert into etapas (reto_id, orden, titulo, objetivo, dia_desde, dia_hasta) select id, {e['id']}, {q(e['titulo'])}, {q(e['objetivo'])}, {e['desde']}, {e['hasta']} from retos where slug = {q(d['id'])};")
+filas = []
 SIN_INTRO = 'Las láminas de arriba te guían paso a paso. Aquí puedes ir marcando lo que haces y escribir tus respuestas.'
 for x in R['dias']:
     pasos = pasos_de(x)
@@ -55,6 +56,7 @@ for x in R['dias']:
         "insert into actividades (reto_id, etapa_id, dia, titulo, consigna, estado, medios, pasos) "
         f"select r.id, e.id, {x['n']}, {q(x['titulo'])}, {q(consigna)}, 'publicada', {jb(medios_de(x['n']))}, {jb(pasos)} "
         f"from retos r join etapas e on e.reto_id = r.id and e.orden = {x['etapa']} where r.slug = {q(d['id'])};")
+    filas.append((x['n'], x['etapa'], x['titulo'], consigna, medios_de(x['n']), pasos))
 # El reto también es un producto del catálogo. Precio 0 = gratis hasta que MTH decida; el temario es público (sin el contenido de los días).
 beneficios = [
     f"Una actividad guiada cada día, durante {d['duracionDias']} días",
@@ -69,4 +71,21 @@ out.append(
     f"from retos where slug = {q(d['id'])};")
 out.append('commit;')
 (raiz / 'supabase' / 'seed.sql').write_text('\n'.join(out) + '\n', encoding='utf8')
+
+# Script de actualización para un proyecto que YA tiene el reto cargado: no borra el reto, las inscripciones ni las entregas.
+# Actualiza los días que existen, crea los que faltan y quita solo los días que ya no están en el contenido y nadie ha entregado.
+upd = ['-- Generado por supabase/generar-seed.py. Pega esto en el SQL Editor del proyecto MTH. Se puede ejecutar varias veces.',
+       '-- Actualiza el contenido del Reto de la Gratitud sin tocar inscripciones ni entregas.', 'begin;']
+for n, etapa, titulo, consigna, medios, pasos in filas:
+    upd.append(
+        "insert into actividades (reto_id, etapa_id, dia, titulo, consigna, estado, medios, pasos) "
+        f"select r.id, e.id, {n}, {q(titulo)}, {q(consigna)}, 'publicada', {jb(medios)}, {jb(pasos)} "
+        f"from retos r join etapas e on e.reto_id = r.id and e.orden = {etapa} where r.slug = {q(d['id'])} "
+        "on conflict (reto_id, dia) do update set etapa_id = excluded.etapa_id, titulo = excluded.titulo, consigna = excluded.consigna, "
+        "estado = excluded.estado, medios = excluded.medios, pasos = excluded.pasos;")
+dias = ', '.join(str(f[0]) for f in filas)
+upd.append(f"delete from actividades a using retos r where r.id = a.reto_id and r.slug = {q(d['id'])} and a.dia not in ({dias}) "
+           "and not exists (select 1 from entregas e where e.actividad_id = a.id);")
+upd.append('commit;')
+(raiz / 'supabase' / 'actualizar-reto-gratitud.sql').write_text('\n'.join(upd) + '\n', encoding='utf8')
 print('seed.sql:', sum(1 for l in out if l.startswith('insert into actividades')), 'actividades,', len(d['etapas']), 'etapas')

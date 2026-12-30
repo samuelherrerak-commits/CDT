@@ -296,5 +296,18 @@ const sin = await q(`select * from usuarios_para_aviso() where email = $1`, [EMA
 await admin()
 ok('avisos: si Ana ya terminó hoy, no se le avisa', sin.length === 0, JSON.stringify(sin))
 
+
+// --- actualizar un reto que ya existe: idempotente y sin tocar entregas ---
+await admin()
+const antes = { act: (await q(`select count(*)::int c from actividades where reto_id = $1`, [RETO]))[0].c, ent: (await q(`select count(*)::int c from entregas`))[0].c, ins: (await q(`select count(*)::int c from inscripciones`))[0].c }
+await q(`update actividades set titulo = 'VIEJO', medios = '[]' where reto_id = $1 and dia = 2`, [RETO])
+await q(`insert into actividades (reto_id, dia, titulo) values ($1, 11, 'Huérfana sin entregas')`, [RETO])
+await db.exec(readFileSync(join(raiz, 'actualizar-reto-gratitud.sql'), 'utf8'))
+await db.exec(readFileSync(join(raiz, 'actualizar-reto-gratitud.sql'), 'utf8')) // dos veces: no debe romper nada
+const desp = { act: (await q(`select count(*)::int c from actividades where reto_id = $1`, [RETO]))[0].c, ent: (await q(`select count(*)::int c from entregas`))[0].c, ins: (await q(`select count(*)::int c from inscripciones`))[0].c }
+ok('actualizar: vuelve a dejar el título y las láminas del día 2', (await q(`select titulo, jsonb_array_length(medios) m from actividades where reto_id = $1 and dia = 2`, [RETO]))[0].titulo !== 'VIEJO')
+ok('actualizar: quita el día huérfano sin entregas (el 11) y deja 21 actividades', desp.act === 21 && (await q(`select 1 from actividades where reto_id = $1 and dia = 11`, [RETO])).length === 0, JSON.stringify([antes, desp]))
+ok('actualizar: no toca inscripciones ni entregas', desp.ent === antes.ent && desp.ins === antes.ins, JSON.stringify([antes, desp]))
+
 console.log(fallos ? `\n${fallos} prueba(s) fallaron` : '\nTodas las pruebas pasaron')
 process.exit(fallos ? 1 : 0)
