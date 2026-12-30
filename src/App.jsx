@@ -16,6 +16,7 @@ import Landing from './tienda/Landing'
 import Producto from './tienda/Producto'
 import Gestion from './gestion/Gestion'
 import MarcoPublico from './tienda/MarcoPublico'
+import Avisos from './components/Avisos'
 
 const PRODUCTO = /^\/p\/([a-z0-9-]+)\/?$/
 const RETO = /^\/retos\/([a-z0-9-]+)(?:\/(hoy)|\/dia\/(\d+))?\/?$/
@@ -70,6 +71,8 @@ export default function App() {
         {session.admin ? <Gestion ruta={ruta.replace(/\/$/, '')} session={session} /> : <p className="text-sm text-zinc-600">Esta sección es solo para el equipo del curso.</p>}
       </Shell>
     )
+  } else if (ruta === '/avisos') {
+    vista = <Shell session={session} onLogout={logout} ancho="max-w-xl"><Avisos /></Shell>
   } else if (PRODUCTO.test(ruta)) {
     vista = <Shell session={session} onLogout={logout} ancho="max-w-6xl"><Producto slug={ruta.match(PRODUCTO)[1]} session={session} /></Shell>
   } else if (ruta.startsWith('/admin')) {

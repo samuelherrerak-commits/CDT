@@ -142,6 +142,7 @@ export default function Inicio({ session }) {
           </ul>
         </section>
       </div>
+      <p className="mt-10 text-[15px] text-zinc-500">¿No te llegan los avisos al teléfono? <Enlace href="/avisos" className="font-medium text-brand-deep underline underline-offset-4">Revisa este aparato</Enlace>.</p>
     </div>
   )
 }

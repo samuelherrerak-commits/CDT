@@ -6,6 +6,9 @@
 const APP_ID = import.meta.env.VITE_ONESIGNAL_APP_ID
 export const pushConfigurado = !!APP_ID
 let suscrito = false
+// Qué pasó al conectar OneSignal en este aparato (lo muestra la pantalla de diagnóstico /avisos).
+const estado = { sdk: 'sin cargar', init: 'pendiente', error: '' }
+const mensajeDe = (e) => String(e?.message || e || 'error desconocido').slice(0, 200)
 
 const cola = (fn) => { window.OneSignalDeferred = window.OneSignalDeferred || []; window.OneSignalDeferred.push(fn) }
 
@@ -15,17 +18,22 @@ export function iniciarPush() {
   s.id = 'onesignal-sdk'
   s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'
   s.defer = true
+  s.onload = () => { estado.sdk = 'cargó' }
+  s.onerror = () => { estado.sdk = 'no cargó'; estado.error = 'No se pudo descargar el SDK de OneSignal (red o bloqueador).' }
   document.head.appendChild(s)
   cola(async (OS) => {
-    // Un solo service worker (sw.js) que importa el de OneSignal: no pueden convivir dos en el mismo alcance.
-    await OS.init({ appId: APP_ID, serviceWorkerPath: 'sw.js', serviceWorkerParam: { scope: '/' }, notifyButton: { enable: false }, allowLocalhostAsSecureOrigin: true })
-    suscrito = !!OS.User.PushSubscription.optedIn
-    // Si el navegador ya dio permiso (antes de conectar OneSignal, por ejemplo), el aviso de "Activar" no sale y nada
-    // suscribiría el aparato: se suscribe aquí. Sin permiso previo no se hace nada (no se pide permiso por sorpresa).
-    if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && !OS.User.PushSubscription.optedIn) {
-      try { await OS.User.PushSubscription.optIn(); suscrito = !!OS.User.PushSubscription.optedIn } catch { /* se reintenta en la próxima carga */ }
-    }
-    OS.User.PushSubscription.addEventListener('change', (e) => { suscrito = !!e.current.optedIn })
+    try {
+      // Un solo service worker (sw.js) que importa el de OneSignal: no pueden convivir dos en el mismo alcance.
+      await OS.init({ appId: APP_ID, serviceWorkerPath: 'sw.js', serviceWorkerParam: { scope: '/' }, notifyButton: { enable: false }, allowLocalhostAsSecureOrigin: true })
+      suscrito = !!OS.User.PushSubscription.optedIn
+      // Si el navegador ya dio permiso (antes de conectar OneSignal, por ejemplo), el aviso de "Activar" no sale y nada
+      // suscribiría el aparato: se suscribe aquí. Sin permiso previo no se hace nada (no se pide permiso por sorpresa).
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && !OS.User.PushSubscription.optedIn) {
+        try { await OS.User.PushSubscription.optIn(); suscrito = !!OS.User.PushSubscription.optedIn } catch { /* se reintenta en la próxima carga */ }
+      }
+      OS.User.PushSubscription.addEventListener('change', (e) => { suscrito = !!e.current.optedIn })
+      estado.init = 'ok'
+    } catch (e) { estado.init = 'error'; estado.error = mensajeDe(e) }
   })
 }
 
@@ -65,4 +73,26 @@ export async function pedirPermisoPush() {
   })
   if (r === 'granted' && APP_ID) pendiente = suscribirPush()
   return r
+}
+
+/** Estado de los avisos en ESTE aparato, para la pantalla /avisos. Nunca se queda colgada (8 s) y no devuelve correos ni claves. */
+export async function diagnosticoPush() {
+  const reg = await navigator.serviceWorker?.getRegistration().catch(() => null)
+  const base = {
+    appId: APP_ID ? `${APP_ID.slice(0, 8)}…` : '',
+    instalada: window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+    permiso: typeof Notification === 'undefined' ? 'no disponible' : Notification.permission,
+    serviceWorker: reg ? (reg.active ? 'activo' : reg.installing || reg.waiting ? 'instalándose' : 'registrado') : 'sin registrar',
+    sdk: estado.sdk, init: estado.init, error: estado.error,
+    suscrito: false, idSuscripcion: '', conToken: false, identificado: false,
+  }
+  if (!APP_ID) return { ...base, error: 'Este sitio no trae el ID de OneSignal (VITE_ONESIGNAL_APP_ID).' }
+  const leer = new Promise((resolver) => cola((OS) => {
+    try {
+      const p = OS.User.PushSubscription
+      resolver({ suscrito: !!p.optedIn, idSuscripcion: p.id ? `${String(p.id).slice(0, 8)}…` : '', conToken: !!p.token, identificado: !!OS.User.externalId })
+    } catch (e) { resolver({ error: mensajeDe(e) }) }
+  }))
+  const lectura = await Promise.race([leer, new Promise((r) => setTimeout(() => r({ error: base.error || 'OneSignal no respondió en 8 segundos.' }), 8000))])
+  return { ...base, ...lectura, init: estado.init, error: lectura.error || estado.error }
 }

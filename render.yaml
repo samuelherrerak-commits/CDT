@@ -40,6 +40,10 @@ projects:
                 source: /*
                 destination: /index.html
             headers:
+              # OneSignal exige este tipo de contenido para el web push en iPhone (Render lo serviría como binary/octet-stream).
+              - path: /manifest.webmanifest
+                name: Content-Type
+                value: application/manifest+json
               - path: /sw.js # el service worker nunca debe quedar en caché, o los cambios no llegan
                 name: Cache-Control
                 value: no-cache
