@@ -1,11 +1,26 @@
 # Reto de la Gratitud 2026 — material
 
 - `reto.json`: contenido del reto (28 días). Es la fuente: textos transcritos de las láminas de Johanna, audios por día y lo que falta (`estado`, `falta`).
-- `construir.py` + `render.mjs`: generan las láminas (PNG) y el cuaderno (PDF) con el estilo del Centro MTH. Uso: `python3 material/gratitud/construir.py` (necesita Playwright y las fuentes de `node_modules`).
-- `salida/`: láminas y cuaderno ya generados. Solo se publican los días que tienen ejercicio.
-- Los audios (31, ~24 MB) no están en el repositorio: van a Supabase Storage. Se convierten a AAC mono 48 kbps para que suenen en iPhone.
+- `construir.py`: ya no genera material (el diseño de tarjetas blancas se descartó). Queda como biblioteca: `propuesta/editorial.py` reutiliza su CSS y su conversión de texto. `render.mjs` convierte HTML a PNG/PDF.
+- `propuesta/editorial.py`: genera los carruseles de cada día con contenido (82 láminas, 21 días).
+- `empaquetar.py`: convierte láminas (WebP) y audios (AAC mono 32 kbps) a `public/retos/gratitud-2026/` con **nombres aleatorios** y escribe `medios.json`. Los nombres se conservan entre ejecuciones.
+- `medios.json`: qué láminas y audios van en cada día (con su texto alternativo). Lo lee `supabase/generar-seed.py`.
 
-Pendiente de Johanna: láminas de los días 9 a 12, 15, 18, 19, 25 y 26, y los días 27 y 28. Al agregarlas a `reto.json` y volver a ejecutar `construir.py`, aparecen solas.
+## Cómo regenerar todo tras un cambio en `reto.json`
+```
+python3 material/gratitud/propuesta/editorial.py /ruta/temporal/ed          # láminas PNG + alts.json
+python3 material/gratitud/empaquetar.py /ruta/temporal/ed /ruta/de/los/audios/originales
+python3 supabase/generar-seed.py                                              # seed.sql
+```
+La tercera línea regenera la base; en un proyecto que ya tiene el reto cargado, ejecuta solo el `update` de `medios` y `pasos` del día afectado (el seed borra y vuelve a crear el reto).
+
+## Lo que falta de Johanna
+Láminas de los días 9 a 12, 19, 27 y 28 (sin contenido), y los ejercicios de los días 15, 18, 22, 25 y 26 (solo hay texto de apoyo). Al completarlos en `reto.json` y regenerar, aparecen solos. Los 2 audios del día 19 están convertidos, pero no se publican porque el día no tiene actividad.
+
+**Los audios están asignados al día por su fecha de envío en el chat, sin escucharlos.** Johanna debe confirmar que cada uno corresponde al día donde aparece.
+
+## Sobre la privacidad del material
+Las láminas y audios se sirven como archivos estáticos con nombres aleatorios y solo se enlazan desde la base de datos a quien ya le toca el día. Eso evita que se encuentren por casualidad, pero **no es una protección fuerte**: quien tenga la dirección exacta puede abrirla. Para un contenido de pago conviene pasarlos a Supabase Storage con enlaces firmados.
 
 ## Diseño editorial (`propuesta/editorial.py`)
 Carruseles de 1080×1350: portada con ilustración y láminas de pasos. Colores planos, sin degradados.

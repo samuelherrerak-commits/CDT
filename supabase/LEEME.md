@@ -45,8 +45,21 @@ Decisiones tomadas (se pueden cambiar): cada persona empieza el reto en **su** f
 - `retos.abierto` quedó cerrado: ya no se entra a un reto directamente, solo a través de un producto.
 - Para integrar una pasarela de pago (Stripe, PayPal, etc.) un webhook en una Edge Function debe llamar a la misma lógica de `resolver_pedido` al confirmarse el cobro.
 
+## Avisos diarios (OneSignal)
+Cada persona se identifica en OneSignal con su correo (`external_id`) al abrir el sitio. Dos veces al día `pg_cron` llama a la función Edge `avisos-diarios`, que pide a la base (`usuarios_para_aviso()`, solo para `service_role`) a quién le toca y no ha terminado, y manda un aviso por persona con su día y su racha. El aviso abre `/retos/<reto>/hoy`.
+- **7:00 a.m. Caracas:** "Día N: título. Ya está lista tu actividad de hoy."
+- **7:00 p.m. Caracas:** solo a quien aún no hizo su día.
+
+Para activarlos (los secretos los pones tú, nunca en el chat ni en el repositorio):
+1. Ejecuta la migración `20261230000002_avisos_diarios.sql` en el SQL Editor.
+2. En OneSignal crea una **clave REST nueva** y borra la que se pegó en el chat.
+3. Guarda los secretos: `supabase secrets set ONESIGNAL_API_KEY=... ONESIGNAL_APP_ID=240d794e-bc3d-46c3-96c4-5b9180424f31 AVISO_SECRET=<cadena larga aleatoria>`.
+4. Despliega la función sin verificación de JWT (la protege `AVISO_SECRET`): `supabase functions deploy avisos-diarios --no-verify-jwt`.
+5. Activa las extensiones `pg_cron` y `pg_net` y ejecuta `supabase/avisos/programar.sql` (cambiando `TU_SECRETO` por el mismo `AVISO_SECRET`).
+6. Prueba una vez a mano: `curl -X POST <url>/functions/v1/avisos-diarios -H "x-aviso-secret: ..." -d '{"momento":"manana"}'`. Responde cuántos avisos salieron.
+Pruebas: `node --test supabase/functions/avisos-diarios/enviar.test.mjs` y, en `supabase/pruebas`, `npm test`.
+
 ## Lo que falta
-- Almacenamiento (Storage) para audios, imágenes y PDFs de las consignas y para las evidencias.
-- Avisos con OneSignal desde Edge Functions y recordatorios programados (`pg_cron`). La clave de OneSignal irá como secreto de la función, nunca en el repositorio.
 - Inscripción por enlace o código (una función que valide el código y cree la inscripción).
 - Certificado y resumen final.
+- Pasar el material de pago a Supabase Storage con enlaces firmados.

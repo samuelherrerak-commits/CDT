@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Check, Headphones, Image as Imagen, Loader2, Moon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Flame, Headphones, Image as Imagen, Loader2, Moon } from 'lucide-react'
 import { toast } from 'sonner'
 import { cargarActividad, guardarEntrega } from './datos'
-import { esOpcional, faltantes, respuestasIniciales, resumen } from './reglas'
+import { esOpcional, faltantes, mensajeRacha, rachaDe, respuestasIniciales, resumen } from './reglas'
 import { Enlace } from '../lib/router'
 
 const ease = [0.23, 1, 0.32, 1]
@@ -63,6 +63,7 @@ function Paso({ paso, valor, set, n }) {
         )}
         {paso.tipo === 'lectura' && (<>{paso.texto && <p className="whitespace-pre-line rounded-2xl bg-zinc-100 p-5 text-[17px] leading-relaxed text-pretty" style={{ fontFamily: 'var(--font-display)' }}>{paso.texto}</p>}<Check1 marcado={valor} onChange={set}>Ya lo leí</Check1></>)}
         {paso.tipo === 'frase' && (<><p className="rounded-2xl bg-brand-tint p-5 text-xl leading-snug text-brand-deep text-balance" style={{ fontFamily: 'var(--font-display)' }}>«{paso.frase}»</p><Check1 marcado={valor} onChange={set}>La dije</Check1></>)}
+        {paso.tipo === 'hacer' && <Check1 marcado={valor} onChange={set}>Ya lo hice</Check1>}
         {paso.tipo === 'nocturna' && (<div className="flex items-start gap-3 rounded-2xl bg-[#E4E7EF] p-4"><Moon className="mt-1 size-5 shrink-0 text-dusk" aria-hidden /><div className="min-w-0 flex-1"><p className="text-[15px] leading-relaxed text-zinc-700 text-pretty">Esto es para la noche. Puedes terminar tu día ahora y volver a marcarlo antes de dormir.</p><div className="mt-3"><Check1 marcado={valor} onChange={set}>Ya lo hice esta noche</Check1></div></div></div>)}
       </div>
     </section>
@@ -70,17 +71,77 @@ function Paso({ paso, valor, set, n }) {
 }
 
 const ICONOS = { audio: Headphones, imagen: Imagen }
+// Solo se muestran archivos propios (ruta del sitio) o https; nunca esquemas raros ni rutas de otro dominio con //.
+const urlSegura = (u) => typeof u === 'string' && (/^\/(?!\/)/.test(u) || /^https:\/\//.test(u))
+const reducido = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`
+
+/** Las láminas del día, una por pantalla: se desliza con el dedo, con las flechas o con el teclado. */
+function Galeria({ imagenes }) {
+  const ref = useRef(null)
+  const [i, setI] = useState(0)
+  const ir = (k) => {
+    const el = ref.current
+    if (el) el.scrollTo({ left: Math.max(0, Math.min(imagenes.length - 1, k)) * el.clientWidth, behavior: reducido() ? 'auto' : 'smooth' })
+  }
+  const alDeslizar = () => { const el = ref.current; if (el) setI(Math.round(el.scrollLeft / el.clientWidth)) }
+  const tecla = (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); ir(i + 1) } else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(i - 1) } }
+  return (
+    <section aria-roledescription="carrusel" aria-label="Láminas del día" className="mt-7 max-w-[440px]">
+      <div className="relative">
+        <div ref={ref} onScroll={alDeslizar} onKeyDown={tecla} tabIndex={0}
+          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[28px] border-[3px] border-zinc-900 bg-zinc-100 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand [&::-webkit-scrollbar]:hidden">
+          {imagenes.map((m, k) => (
+            <img key={m.url} src={m.url} alt={m.alt || m.titulo} width="1080" height="1350" loading={k === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false"
+              aria-label={`${m.titulo}`} className="aspect-[4/5] w-full shrink-0 snap-center object-cover" />
+          ))}
+        </div>
+        {imagenes.length > 1 && (<>
+          <button type="button" onClick={() => ir(i - 1)} disabled={i === 0} aria-label="Lámina anterior"
+            className="btn-press absolute left-2 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/95 shadow-md ring-1 ring-black/10 disabled:opacity-0 sm:grid"><ChevronLeft className="size-5" aria-hidden /></button>
+          <button type="button" onClick={() => ir(i + 1)} disabled={i === imagenes.length - 1} aria-label="Lámina siguiente"
+            className="btn-press absolute right-2 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/95 shadow-md ring-1 ring-black/10 disabled:opacity-0 sm:grid"><ChevronRight className="size-5" aria-hidden /></button>
+        </>)}
+      </div>
+      {imagenes.length > 1 && (
+        <div className="mt-3 flex items-center justify-between">
+          <p className="tnum text-sm text-zinc-500" aria-live="polite">Lámina {i + 1} de {imagenes.length}</p>
+          <div className="flex gap-1.5" aria-hidden>{imagenes.map((m, k) => <span key={m.url} className={`h-1.5 rounded-full transition-all duration-200 ${k === i ? 'w-5 bg-brand-deep' : 'w-1.5 bg-zinc-300'}`} />)}</div>
+        </div>
+      )}
+    </section>
+  )
+}
+
 function Medios({ medios }) {
   if (!medios?.length) return null
+  const imagenes = medios.filter((m) => m.tipo === 'imagen' && urlSegura(m.url))
+  const audios = medios.filter((m) => m.tipo === 'audio' && urlSegura(m.url))
+  const otros = medios.filter((m) => !imagenes.includes(m) && !audios.includes(m))
   return (
-    <ul className="mt-6 flex flex-wrap gap-2" aria-label="Material del día">
-      {medios.map((m, i) => {
-        const Icono = ICONOS[m.tipo] || Imagen
-        const dentro = <><Icono className="size-4 shrink-0 text-zinc-500" aria-hidden />{m.titulo}{!m.url && <span className="text-zinc-400">· próximamente</span>}</>
-        const cl = 'tarjeta-sm flex items-center gap-2 !rounded-full px-4 py-2 text-sm'
-        return <li key={i}>{m.url && /^https:/.test(m.url) ? <a href={m.url} target="_blank" rel="noopener noreferrer" className={`${cl} hover:bg-zinc-200`}>{dentro}</a> : <span className={cl}>{dentro}</span>}</li>
-      })}
-    </ul>
+    <div>
+      {imagenes.length > 0 && <Galeria imagenes={imagenes} />}
+      {audios.length > 0 && (
+        <section className="mt-6 max-w-xl space-y-3" aria-label="Audios de Johanna">
+          {audios.map((m) => (
+            <figure key={m.url} className="tarjeta-sm p-4">
+              <figcaption className="flex items-center gap-2 text-sm text-zinc-600"><Headphones className="size-4 shrink-0" aria-hidden />{m.titulo}{m.segundos > 0 && <span className="tnum text-zinc-400">· {mmss(m.segundos)}</span>}</figcaption>
+              <audio controls preload="none" src={m.url} className="mt-2 w-full" />
+            </figure>
+          ))}
+        </section>
+      )}
+      {otros.length > 0 && (
+        <ul className="mt-6 flex flex-wrap gap-2" aria-label="Más material del día">
+          {otros.map((m, i) => {
+            const Icono = ICONOS[m.tipo] || Imagen
+            const dentro = <><Icono className="size-4 shrink-0 text-zinc-500" aria-hidden />{m.titulo}{!m.url && <span className="text-zinc-400">· próximamente</span>}</>
+            const cl = 'tarjeta-sm flex items-center gap-2 !rounded-full px-4 py-2 text-sm'
+            return <li key={i}>{m.url && /^https:/.test(m.url) ? <a href={m.url} target="_blank" rel="noopener noreferrer" className={`${cl} hover:bg-zinc-200`}>{dentro}</a> : <span className={cl}>{dentro}</span>}</li>
+          })}
+        </ul>
+      )}
+    </div>
   )
 }
 
@@ -88,12 +149,17 @@ function Resumen({ d, resp, onEditar }) {
   const { actividad, reto, dia: hoy } = d
   const r = resumen(actividad.pasos, resp)
   const hayMas = actividad.dia < reto.duracion_dias
+  const dias = new Map(d.actividades.map((x) => [x.id, x.dia]))
+  const seguidos = rachaDe(hoy, d.entregas.map((e) => ({ ...e, actividad: { dia: dias.get(e.actividad_id) } })), actividad.dia)
   const lista = actividad.pasos.flatMap((p, i) => (p.tipo === 'lista' ? [{ titulo: p.titulo, items: resp[i].filter((x) => x.trim()) }] : []))
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease }}>
       <p className="text-sm text-zinc-500">Día {actividad.dia} completado</p>
       <h1 className="mt-1 text-4xl font-medium text-balance sm:text-5xl">Gracias. {r.escritas > 0 ? `Hoy escribiste ${r.escritas} ${r.escritas === 1 ? 'cosa' : 'cosas'} por las que agradecer.` : 'Un día más de práctica.'}</h1>
-      <dl className="tarjeta mt-8 max-w-xl divide-y divide-zinc-200 px-6 py-2 text-[16px]">
+      <motion.p initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3, ease, delay: 0.1 }} className="mt-6 inline-flex items-center gap-3 rounded-full bg-[#F6E7C2] px-5 py-3 text-[16px]">
+        <Flame className="size-5 text-brand-deep" aria-hidden /><span><span className="tnum font-semibold">{seguidos}</span> {seguidos === 1 ? 'día seguido' : 'días seguidos'} · {mensajeRacha(seguidos)}</span>
+      </motion.p>
+      <dl className="tarjeta mt-6 max-w-xl divide-y divide-zinc-200 px-6 py-2 text-[16px]">
         {r.escritas > 0 && <div className="flex justify-between py-3"><dt className="text-zinc-600">Bendiciones escritas</dt><dd className="tnum font-medium">{r.escritas}</dd></div>}
         {r.agradecidas > 0 && <div className="flex justify-between py-3"><dt className="text-zinc-600">Momentos agradecidos por adelantado</dt><dd className="tnum font-medium">{r.agradecidas}</dd></div>}
         {actividad.pasos.some((p) => p.tipo === 'nocturna') && <div className="flex justify-between py-3"><dt className="text-zinc-600">Piedra mágica</dt><dd className="font-medium">{r.noche ? 'Hecha' : 'Esta noche'}</dd></div>}

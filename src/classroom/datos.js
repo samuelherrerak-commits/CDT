@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { rachaDe } from './reglas'
 
 const dato = ({ data, error }) => { if (error) throw new Error(error.message); return data }
 
@@ -13,13 +14,13 @@ export async function cargarInicio(uid) {
   const ids = ins.map((i) => i.id)
   const [dias, entregas] = await Promise.all([
     Promise.all(ins.map((i) => supabase.rpc('dia_actual', { p_inscripcion: i.id }).then(dato))),
-    ids.length ? supabase.from('entregas').select('inscripcion_id, actividad_id, completada_en').in('inscripcion_id', ids).then(dato) : [],
+    ids.length ? supabase.from('entregas').select('inscripcion_id, actividad_id, completada_en, actividad:actividades(dia)').in('inscripcion_id', ids).then(dato) : [],
   ])
   const misRetos = await Promise.all(ins.map(async (i, k) => {
     const dia = dias[k]
     const hoy = dia > 0 ? dato(await supabase.from('actividades').select('id, titulo').eq('reto_id', i.reto.id).eq('dia', dia).maybeSingle()) : null
     const mias = entregas.filter((e) => e.inscripcion_id === i.id)
-    return { ...i, dia, hoy, hechas: mias.filter((e) => e.completada_en).length, hoyHecha: !!(hoy && mias.some((e) => e.actividad_id === hoy.id && e.completada_en)) }
+    return { ...i, dia, hoy, racha: rachaDe(dia, mias), hechas: mias.filter((e) => e.completada_en).length, hoyHecha: !!(hoy && mias.some((e) => e.actividad_id === hoy.id && e.completada_en)) }
   }))
   const inscritos = new Set(ins.map((i) => i.reto.id))
   return { misRetos, tienda: productos.filter((p) => !p.reto_id || !inscritos.has(p.reto_id)), anuncios }

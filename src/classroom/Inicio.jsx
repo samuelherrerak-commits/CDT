@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, Megaphone, Wallet } from 'lucide-react'
+import { ArrowRight, Flame, Megaphone, Wallet } from 'lucide-react'
 import { cargarInicio } from './datos'
 import { contarPendientes } from '../tienda/datos'
 import TarjetaProducto from '../tienda/TarjetaProducto'
@@ -71,6 +71,7 @@ export default function Inicio({ session }) {
         <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease }} className="relative mt-8 overflow-hidden rounded-[32px] bg-gradient-to-br from-brand-tint via-[#FBEBDD] to-[#FBF1D9] p-6 shadow-[0_14px_34px_-14px_rgba(197,54,15,.28)] sm:p-9" aria-labelledby="hoy">
           <p id="hoy" className="text-sm font-medium text-brand-deep">Tu actividad de hoy · {pendiente.reto.titulo}</p>
           <h2 className="mt-2 max-w-[22em] text-3xl font-medium leading-[1.08] text-balance sm:text-[2.6rem]">Día {pendiente.dia}: {pendiente.hoy.titulo}</h2>
+          {pendiente.racha > 0 && <p className="mt-3 inline-flex items-center gap-2 text-[15px] text-zinc-700"><Flame className="size-4 text-brand-deep" aria-hidden />{pendiente.racha} {pendiente.racha === 1 ? 'día seguido' : 'días seguidos'}: no la pierdas hoy.</p>}
           <Enlace href={`/retos/${pendiente.reto.slug}/hoy`} className="btn-primario mt-6">
             Hacer la actividad de hoy <ArrowRight className="size-4" aria-hidden />
           </Enlace>
@@ -92,6 +93,7 @@ export default function Inicio({ session }) {
                       <span className="block text-2xl font-medium transition-colors group-hover:text-brand-deep" style={{ fontFamily: 'var(--font-display)' }}>{r.reto.titulo}</span>
                       <span className="mt-1 block text-[15px] text-zinc-600">{r.dia > 0 ? `Día ${r.dia} de ${r.reto.duracion_dias}` : 'Empieza mañana'}{r.hoyHecha ? ' · hoy hecho' : ''}</span>
                       <Barra valor={r.hechas} total={r.reto.duracion_dias} />
+                      {r.racha > 0 && <span className="mt-2 inline-flex items-center gap-1.5 text-sm text-brand-deep"><Flame className="size-4" aria-hidden />{r.racha} {r.racha === 1 ? 'día seguido' : 'días seguidos'}</span>}
                     </span>
                     <ArrowRight className="mt-2 size-5 shrink-0 text-zinc-400 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-brand-deep" aria-hidden />
                   </Enlace>

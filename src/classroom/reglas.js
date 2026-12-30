@@ -4,7 +4,7 @@
 export function vacio(paso) {
   switch (paso.tipo) {
     case 'lista': case 'agradecer': return Array(paso.meta || 1).fill('')
-    case 'lectura': case 'frase': case 'nocturna': return false
+    case 'lectura': case 'frase': case 'nocturna': case 'hacer': return false
     default: return '' // reflexion, encuesta, grupo
   }
 }
@@ -26,7 +26,7 @@ export function pasoHecho(paso, valor) {
   switch (paso.tipo) {
     case 'lista': case 'agradecer': return Array.isArray(valor) && valor.every(lleno)
     case 'reflexion': case 'encuesta': return lleno(valor)
-    case 'lectura': case 'frase': return valor === true
+    case 'lectura': case 'frase': case 'hacer': return valor === true
     default: return true // nocturna, grupo
   }
 }
@@ -62,4 +62,21 @@ export function racha(hoy, completadas /* Set de días */) {
   let n = 0, d = completadas.has(hoy) ? hoy : hoy - 1
   while (d >= 1 && completadas.has(d)) { n++; d-- }
   return n
+}
+
+/** Racha de un reto a partir de sus entregas (con el día de cada actividad). `extra` suma un día recién completado. */
+export function rachaDe(hoy, entregas, extra) {
+  const dias = new Set(entregas.filter((e) => e.completada_en && e.actividad?.dia).map((e) => e.actividad.dia))
+  if (extra) dias.add(extra)
+  return racha(hoy, dias)
+}
+
+/** Mensaje corto según la racha. Sin culpa: si se rompió, se dice y se sigue. */
+export function mensajeRacha(n) {
+  if (n <= 0) return 'Hoy empiezas una nueva racha.'
+  if (n === 1) return 'Primer día seguido. Así se empieza.'
+  if (n < 7) return `${n} días seguidos. Sigue así.`
+  if (n < 14) return `${n} días seguidos. Ya es un hábito en marcha.`
+  if (n < 21) return `${n} días seguidos. Tu constancia se nota.`
+  return `${n} días seguidos. Estás a un paso de terminar.`
 }
