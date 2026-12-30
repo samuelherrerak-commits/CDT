@@ -14,8 +14,7 @@ import Reto from './classroom/Reto'
 import Actividad from './classroom/Actividad'
 import Landing from './tienda/Landing'
 import Producto from './tienda/Producto'
-import Pedidos from './tienda/Pedidos'
-import Productos from './tienda/Productos'
+import Gestion from './gestion/Gestion'
 import MarcoPublico from './tienda/MarcoPublico'
 
 const PRODUCTO = /^\/p\/([a-z0-9-]+)\/?$/
@@ -65,10 +64,12 @@ export default function App() {
     vista = m ? <MarcoPublico><Producto slug={m[1]} session={null} /></MarcoPublico>
       : ruta === '/' ? <Landing />
       : <Acceso />
-  } else if (ruta.startsWith('/gestion/retos')) {
-    vista = <Shell session={session} onLogout={logout} ancho="max-w-5xl">{session.rol === 'admin' ? <Productos /> : <p className="text-sm text-zinc-600">Esta sección es solo para administradores.</p>}</Shell>
-  } else if (ruta.startsWith('/gestion/pedidos')) {
-    vista = <Shell session={session} onLogout={logout} ancho="max-w-4xl">{session.rol === 'admin' ? <Pedidos /> : <p className="text-sm text-zinc-600">Esta sección es solo para administradores.</p>}</Shell>
+  } else if (ruta === '/gestion' || ruta.startsWith('/gestion/')) {
+    vista = (
+      <Shell session={session} onLogout={logout} ancho="max-w-6xl">
+        {session.admin ? <Gestion ruta={ruta.replace(/\/$/, '')} session={session} /> : <p className="text-sm text-zinc-600">Esta sección es solo para el equipo del curso.</p>}
+      </Shell>
+    )
   } else if (PRODUCTO.test(ruta)) {
     vista = <Shell session={session} onLogout={logout} ancho="max-w-6xl"><Producto slug={ruta.match(PRODUCTO)[1]} session={session} /></Shell>
   } else if (ruta.startsWith('/admin')) {

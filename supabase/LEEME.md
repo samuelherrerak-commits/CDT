@@ -67,3 +67,21 @@ Pruebas: `node --test supabase/functions/avisos-diarios/enviar.test.mjs` y, en `
 - Inscripción por enlace o código (una función que valide el código y cree la inscripción).
 - Certificado y resumen final.
 - Pasar el material de pago a Supabase Storage con enlaces firmados.
+
+## Panel de gestión (`/gestion`)
+
+Un solo panel para el equipo. El **administrador** gestiona todo; el **profesor** solo lo suyo (retos donde es coach). Lo hace cumplir la base de datos (RLS), no la pantalla.
+
+| Sección | Qué hace | Quién |
+|---|---|---|
+| Resumen | Cifras y retos | admin, profesor |
+| Constructor | Calendario de días; por día: mensaje, medios (imagen, audio, video, PDF, enlace) y pasos; borrador/publicado; publicar todos | admin, profesor |
+| Participantes | Quién está en el reto, su avance y si va al día; agregar por correo; sacar o volver a agregar | admin, profesor |
+| Anuncios | Publicar un anuncio y, si se quiere, notificarlo por push (OneSignal) | admin; el profesor solo a sus retos |
+| Catálogo | Precio, duración, descripción y publicación de cada reto a la venta | admin |
+| Pagos | Aprobar o rechazar pagos | admin |
+
+- **Agregar por correo** solo funciona con quien ya entró al portal alguna vez (su perfil existe).
+- **Cambiar el orden o quitar pasos** de un día que ya tiene respuestas las descoloca (se guardan por posición); el constructor avisa antes de guardar.
+- **Notificar un anuncio:** función Edge `enviar-anuncio` (migración `20261230000005_gestion.sql`). Comprueba con la sesión de quien llama si puede (`puede_anunciar`), toma los destinatarios en el servidor (`destinatarios_anuncio`) y usa la clave de OneSignal del vault. Solo devuelve conteos, nunca correos. `push_enviado` solo lo escribe el servidor.
+- La contabilidad del tiempo conserva su panel anterior en `/admin` (usa Apps Script).

@@ -5,7 +5,8 @@ import { precio } from '../lib/dinero'
 import { listarPedidos, resolverPedido } from './datos'
 import { Enlace } from '../lib/router'
 
-const fecha = (iso) => new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
+const FORMATO = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+const fecha = (iso) => { const d = new Date(iso); return iso && !Number.isNaN(d.getTime()) ? FORMATO.format(d) : '—' }  // una fecha rota no debe dejar la pantalla en blanco
 const ESTADO = { aprobado: 'Aprobado', rechazado: 'Rechazado' }
 
 /** Pagos reportados por los alumnos. Aprobar da acceso al reto; rechazar deja que lo intenten de nuevo. */

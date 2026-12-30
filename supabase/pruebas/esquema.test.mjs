@@ -332,5 +332,25 @@ await como(ID.ana); await falla('clave de OneSignal: una alumna no puede leerla'
 await anonimo(); await falla('clave de OneSignal: el público tampoco', `select onesignal_clave()`, /permission denied/)
 await admin()
 
+
+// --- gestión: anuncios con notificación ---
+await admin()
+const ANU_TODOS = (await q(`insert into anuncios (titulo, mensaje, destino) values ('Para todos', 'Hola', 'todos') returning id`))[0].id
+const ANU_ALUM = (await q(`insert into anuncios (titulo, mensaje, destino) values ('Para alumnos', 'Hola', 'alumnos') returning id`))[0].id
+const ANU_RETO = (await q(`insert into anuncios (titulo, mensaje, destino, reto_id) values ('Del reto', 'Hola', 'reto', $1) returning id`, [RETO]))[0].id
+const mails = async (id) => { await db.exec('set role service_role'); const r = (await q(`select email from destinatarios_anuncio($1) order by 1`, [id])).map((x) => x.email); await admin(); return r }
+const todos = await mails(ANU_TODOS), alum = await mails(ANU_ALUM), delReto = await mails(ANU_RETO)
+const rolesDe = async (lista) => (await q(`select rol from perfiles where lower(email) = any($1)`, [lista])).map((x) => x.rol)
+ok('anuncio "todos": le llega a todos los perfiles activos', todos.length === (await q(`select count(*)::int c from perfiles where activo`))[0].c, JSON.stringify(todos))
+ok('anuncio "alumnos": solo a quienes tienen rol alumno', alum.length > 0 && (await rolesDe(alum)).every((r) => r === 'alumno'))
+ok('anuncio "reto": solo a quienes están inscritos y activos en ese reto', delReto.length === (await q(`select count(distinct alumno_id)::int c from inscripciones where reto_id = $1 and estado in ('activa','completada')`, [RETO]))[0].c, JSON.stringify(delReto))
+await como(ID.ana); await falla('anuncios: una alumna no puede listar destinatarios', `select * from destinatarios_anuncio('${ANU_TODOS}')`, /permission denied/)
+ok('anuncios: una alumna no puede enviar notificaciones (puede_anunciar = false)', (await q(`select puede_anunciar($1) p`, [ANU_TODOS]))[0].p === false)
+await como(ID.admin); ok('anuncios: el administrador puede notificar cualquier anuncio', (await q(`select puede_anunciar($1) a, puede_anunciar($2) b`, [ANU_TODOS, ANU_RETO]))[0].a === true)
+await falla('anuncios: ni el administrador (con sesión) puede escribir push_enviado', `update anuncios set push_enviado = now() where id = '${ANU_TODOS}'`, /permission denied/)
+await q(`update anuncios set titulo = 'Cambiado' where id = $1`, [ANU_TODOS]); ok('anuncios: el administrador sí edita el título', true)
+await admin(); await db.exec('set role service_role'); await q(`select marcar_anuncio_notificado($1)`, [ANU_TODOS]); await admin()
+ok('anuncios: el servidor marca el anuncio como notificado', (await q(`select push_enviado from anuncios where id = $1`, [ANU_TODOS]))[0].push_enviado !== null)
+
 console.log(fallos ? `\n${fallos} prueba(s) fallaron` : '\nTodas las pruebas pasaron')
 process.exit(fallos ? 1 : 0)
