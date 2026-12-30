@@ -35,10 +35,34 @@ export const olvidarPush = () => { if (APP_ID) cola((OS) => OS.logout()) }
 /** ¿Hay una suscripción push activa? Si sí, el servidor manda los avisos y la app no repite los locales. */
 export const pushActivo = () => suscrito
 
-export function pedirPermisoPush() {
-  if (!APP_ID) return Notification.requestPermission()
+/** Suscribe este aparato en OneSignal (el permiso del navegador ya debe estar dado). Nunca se queda colgada: a los 12 s responde false. */
+export function suscribirPush() {
+  if (!APP_ID) return Promise.resolve(false)
   return new Promise((resolver) => {
-    const limite = setTimeout(() => Notification.requestPermission().then(resolver), 4000) // SDK bloqueado: permiso del navegador
-    cola(async (OS) => { clearTimeout(limite); await OS.Notifications.requestPermission(); resolver(Notification.permission) })
+    const limite = setTimeout(() => resolver(false), 12000)
+    cola(async (OS) => {
+      try { await OS.User.PushSubscription.optIn(); suscrito = !!OS.User.PushSubscription.optedIn; resolver(suscrito) }
+      catch { resolver(false) }
+      finally { clearTimeout(limite) }
+    })
   })
+}
+
+let pendiente = Promise.resolve(true)
+/** Resultado de la última suscripción en curso (para avisar si falló sin haber bloqueado la pantalla). */
+export const suscripcionPendiente = () => pendiente
+
+/**
+ * Pide el permiso de notificaciones. El permiso se pide DIRECTO con la API del navegador, dentro del toque de la persona:
+ * en iPhone (app instalada) es la única forma fiable, y pasar por la cola del SDK podía dejar el botón sin respuesta.
+ * Con permiso dado, la suscripción en OneSignal sigue en segundo plano.
+ */
+export async function pedirPermisoPush() {
+  if (typeof Notification === 'undefined') return 'unsupported'
+  const r = await new Promise((resolver) => {
+    try { const p = Notification.requestPermission(resolver); if (p && typeof p.then === 'function') p.then(resolver, () => resolver(Notification.permission)) }
+    catch { resolver(Notification.permission) }
+  })
+  if (r === 'granted' && APP_ID) pendiente = suscribirPush()
+  return r
 }
