@@ -41,22 +41,24 @@ def medios_de(n):
     # Las láminas son las de Johanna rediseñadas; los audios, los que ella grabó ese día. Las URL son privadas por obscuridad y
     # solo salen de la base de datos a quien ya le toca el día (la política de actividades).
     return [{'tipo': m['tipo'], 'titulo': m['titulo'], 'url': m['url'], **({'alt': m['alt']} if m.get('alt') else {}), **({'segundos': m['segundos']} if m.get('segundos') else {})} for m in medios_dia.get(str(n), [])]
+TEMAS = json.loads((raiz / 'material' / 'gratitud' / 'temas.json').read_text(encoding='utf8'))
+def tema_de(n): return TEMAS.get(str(n), {})
 etapa_de = {x['n']: x['etapa'] for x in R['dias']}
 out = ['-- Generado por supabase/generar-seed.py desde material/gratitud/reto.json y medios.json. No editar a mano.', 'begin;',
        f"insert into retos (slug, titulo, subtitulo, descripcion, duracion_dias, estado, modo_inicio) values ({q(d['id'])}, {q(d['titulo'])}, {q(d['subtitulo'])}, {q(d['descripcion'])}, {d['duracionDias']}, 'publicado', 'individual');"]
 for e in d['etapas']:
     out.append(f"insert into etapas (reto_id, orden, titulo, objetivo, dia_desde, dia_hasta) select id, {e['id']}, {q(e['titulo'])}, {q(e['objetivo'])}, {e['desde']}, {e['hasta']} from retos where slug = {q(d['id'])};")
 filas = []
-SIN_INTRO = 'Las láminas de arriba te guían paso a paso. Aquí puedes ir marcando lo que haces y escribir tus respuestas.'
+SIN_INTRO = 'Sigue los pasos de hoy, uno a la vez. Tómate tu tiempo: lo que escribas se guarda solo.'
 for x in R['dias']:
     pasos = pasos_de(x)
     if not pasos and not x.get('intro'): continue   # días sin contenido: el profesor los arma desde el constructor
     consigna = x.get('intro') or SIN_INTRO
     out.append(
-        "insert into actividades (reto_id, etapa_id, dia, titulo, consigna, estado, medios, pasos) "
-        f"select r.id, e.id, {x['n']}, {q(x['titulo'])}, {q(consigna)}, 'publicada', {jb(medios_de(x['n']))}, {jb(pasos)} "
+        "insert into actividades (reto_id, etapa_id, dia, titulo, consigna, estado, medios, pasos, tema) "
+        f"select r.id, e.id, {x['n']}, {q(x['titulo'])}, {q(consigna)}, 'publicada', {jb(medios_de(x['n']))}, {jb(pasos)}, {jb(tema_de(x['n']))} "
         f"from retos r join etapas e on e.reto_id = r.id and e.orden = {x['etapa']} where r.slug = {q(d['id'])};")
-    filas.append((x['n'], x['etapa'], x['titulo'], consigna, medios_de(x['n']), pasos))
+    filas.append((x['n'], x['etapa'], x['titulo'], consigna, medios_de(x['n']), pasos, tema_de(x['n'])))
 # El reto también es un producto del catálogo. Precio 0 = gratis hasta que MTH decida; el temario es público (sin el contenido de los días).
 beneficios = [
     f"Una actividad guiada cada día, durante {d['duracionDias']} días",
@@ -76,13 +78,13 @@ out.append('commit;')
 # Actualiza los días que existen, crea los que faltan y quita solo los días que ya no están en el contenido y nadie ha entregado.
 upd = ['-- Generado por supabase/generar-seed.py. Pega esto en el SQL Editor del proyecto MTH. Se puede ejecutar varias veces.',
        '-- Actualiza el contenido del Reto de la Gratitud sin tocar inscripciones ni entregas.', 'begin;']
-for n, etapa, titulo, consigna, medios, pasos in filas:
+for n, etapa, titulo, consigna, medios, pasos, tema in filas:
     upd.append(
-        "insert into actividades (reto_id, etapa_id, dia, titulo, consigna, estado, medios, pasos) "
-        f"select r.id, e.id, {n}, {q(titulo)}, {q(consigna)}, 'publicada', {jb(medios)}, {jb(pasos)} "
+        "insert into actividades (reto_id, etapa_id, dia, titulo, consigna, estado, medios, pasos, tema) "
+        f"select r.id, e.id, {n}, {q(titulo)}, {q(consigna)}, 'publicada', {jb(medios)}, {jb(pasos)}, {jb(tema)} "
         f"from retos r join etapas e on e.reto_id = r.id and e.orden = {etapa} where r.slug = {q(d['id'])} "
         "on conflict (reto_id, dia) do update set etapa_id = excluded.etapa_id, titulo = excluded.titulo, consigna = excluded.consigna, "
-        "estado = excluded.estado, medios = excluded.medios, pasos = excluded.pasos;")
+        "estado = excluded.estado, medios = excluded.medios, pasos = excluded.pasos, tema = excluded.tema;")
 dias = ', '.join(str(f[0]) for f in filas)
 upd.append(f"delete from actividades a using retos r where r.id = a.reto_id and r.slug = {q(d['id'])} and a.dia not in ({dias}) "
            "and not exists (select 1 from entregas e where e.actividad_id = a.id);")

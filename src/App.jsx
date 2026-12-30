@@ -92,11 +92,10 @@ export default function App() {
         )} />
   } else if (RETO.test(ruta)) {
     const [, slug, hoy, n] = ruta.match(RETO)
-    vista = (
-      <Shell session={session} onLogout={logout} ancho={hoy || n ? 'max-w-3xl' : 'max-w-5xl'}>
-        {hoy || n ? <Actividad slug={slug} dia={hoy ? 'hoy' : Number(n)} session={session} /> : <Reto slug={slug} session={session} />}
-      </Shell>
-    )
+    // La actividad del día ocupa toda la pantalla (sin el marco de la app); el mapa del reto sí lleva el marco.
+    vista = hoy || n
+      ? <Actividad slug={slug} dia={hoy ? 'hoy' : Number(n)} session={session} onLogout={logout} />
+      : <Shell session={session} onLogout={logout} ancho="max-w-5xl"><Reto slug={slug} session={session} /></Shell>
   } else {
     vista = <Shell session={session} onLogout={logout}><Inicio session={session} /></Shell>
   }

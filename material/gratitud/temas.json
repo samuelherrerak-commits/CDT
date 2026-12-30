@@ -1,0 +1,107 @@
+{
+ "1": {
+  "color": "naranja",
+  "dibujo": "sittingreading",
+  "momento": "Al despertar"
+ },
+ "2": {
+  "color": "indigo",
+  "dibujo": "levitate",
+  "momento": "Antes de dormir"
+ },
+ "3": {
+  "color": "verde",
+  "dibujo": "doggie",
+  "momento": "Con tus fotos"
+ },
+ "4": {
+  "color": "azul",
+  "dibujo": "meditating",
+  "momento": "Durante el día"
+ },
+ "5": {
+  "color": "amarillo",
+  "dibujo": "unboxing",
+  "momento": "Con tu billete"
+ },
+ "6": {
+  "color": "naranja",
+  "dibujo": "coffee",
+  "momento": "En el trabajo"
+ },
+ "7": {
+  "color": "indigo",
+  "dibujo": "groovy",
+  "momento": "Un día sin quejas"
+ },
+ "8": {
+  "color": "verde",
+  "dibujo": "icecream",
+  "momento": "Al comer y beber"
+ },
+ "13": {
+  "color": "azul",
+  "dibujo": "selfie",
+  "momento": "Con tu diario"
+ },
+ "14": {
+  "color": "amarillo",
+  "dibujo": "swinging",
+  "momento": "Al comenzar el día"
+ },
+ "15": {
+  "color": "naranja",
+  "dibujo": "readingside",
+  "momento": "Reflexión"
+ },
+ "16": {
+  "color": "indigo",
+  "dibujo": "running",
+  "momento": "Tu salud"
+ },
+ "17": {
+  "color": "verde",
+  "dibujo": "dancing",
+  "momento": "Con tu cheque"
+ },
+ "18": {
+  "color": "azul",
+  "dibujo": "chilling",
+  "momento": "Reflexión"
+ },
+ "20": {
+  "color": "amarillo",
+  "dibujo": "loving",
+  "momento": "Respira y agradece"
+ },
+ "21": {
+  "color": "naranja",
+  "dibujo": "jumping",
+  "momento": "Hoy, 25 de diciembre"
+ },
+ "22": {
+  "color": "indigo",
+  "dibujo": "plant",
+  "momento": "Tus 10 deseos"
+ },
+ "23": {
+  "color": "verde",
+  "dibujo": "float",
+  "momento": "Todo el día"
+ },
+ "24": {
+  "color": "azul",
+  "dibujo": "petting",
+  "momento": "Con sus fotos"
+ },
+ "25": {
+  "color": "amarillo",
+  "dibujo": "strolling",
+  "momento": "Hoy"
+ },
+ "26": {
+  "color": "naranja",
+  "dibujo": "clumsy",
+  "momento": "Hoy"
+ }
+}

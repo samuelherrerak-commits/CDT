@@ -52,6 +52,8 @@ const ACT = Object.fromEntries((await q(`select dia, id from actividades where r
 
 console.log('— datos cargados —')
 ok('seed: 3 etapas y 21 actividades del Reto de la Gratitud', (await q(`select count(*)::int c from etapas where reto_id = $1`, [RETO]))[0].c === 3 && Object.keys(ACT).length === 21)
+ok('seed: cada día del reto trae su aspecto (color y dibujo) y la consigna ya no habla de "láminas de arriba"', (await q(`select count(*)::int c from actividades where reto_id = $1 and tema ? 'color' and tema ? 'dibujo'`, [RETO]))[0].c === 21 && (await q(`select count(*)::int c from actividades where reto_id = $1 and consigna like 'Las láminas de arriba%'`, [RETO]))[0].c === 0)
+await falla('la columna tema solo admite un objeto (no una lista ni un texto)', `update actividades set tema = '[1]'::jsonb where id = '${ACT2}'`, /check|tema/i)
 ok('seed: el día 21 trae sus pasos y sus 6 láminas', (await q(`select jsonb_array_length(pasos) c from actividades where id = $1`, [ACT[21]]))[0].c === 6 && (await q(`select count(*)::int c from actividades a, jsonb_array_elements(a.medios) m where a.id = $1 and m->>'tipo' = 'imagen'`, [ACT[21]]))[0].c === 6)
 ok('al crear un usuario se crea su perfil de alumno', (await q(`select rol from perfiles where id = $1`, [ID.ana]))[0].rol === 'alumno')
 

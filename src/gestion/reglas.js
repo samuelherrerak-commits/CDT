@@ -1,4 +1,5 @@
 // Reglas puras del constructor de retos (sin React ni red), para poder probarlas.
+import { validarTema } from '../classroom/tema.js'
 
 export const TIPOS_PASO = [
   ['hacer', 'Hacer algo (casilla “Ya lo hice”)'],
@@ -64,7 +65,9 @@ export function limpiarActividad(a, duracion) {
     pasos.push(salida)
   }
   if (a.estado === 'publicada' && pasos.length === 0) return { error: 'Para publicar el día agrega al menos un paso.' }
-  return { fila: { dia, titulo, consigna: (a.consigna || '').trim(), estado: a.estado === 'publicada' ? 'publicada' : 'borrador', medios, pasos } }
+  const t = validarTema(a.tema)
+  if (t.error) return { error: t.error }
+  return { fila: { dia, titulo, consigna: (a.consigna || '').trim(), estado: a.estado === 'publicada' ? 'publicada' : 'borrador', medios, pasos, tema: t.tema } }
 }
 
 /** Etapa a la que pertenece un día según los rangos (o null). */

@@ -28,7 +28,7 @@ export const cargarConstructor = lanzar(async (slug) => {
   if (!reto) return null
   const [etapas, actividades, entregas] = await Promise.all([
     supabase.from('etapas').select('id, orden, titulo, objetivo, dia_desde, dia_hasta').eq('reto_id', reto.id).order('orden').then(dato),
-    supabase.from('actividades').select('id, dia, titulo, consigna, estado, medios, pasos, etapa_id').eq('reto_id', reto.id).order('dia').then(dato),
+    supabase.from('actividades').select('id, dia, titulo, consigna, estado, medios, pasos, etapa_id, tema').eq('reto_id', reto.id).order('dia').then(dato),
     supabase.from('entregas').select('actividad_id').not('completada_en', 'is', null).then(dato),
   ])
   const conEntregas = new Set(entregas.map((e) => e.actividad_id))

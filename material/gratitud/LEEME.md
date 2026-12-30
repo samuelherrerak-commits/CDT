@@ -26,3 +26,10 @@ Las láminas y audios se sirven como archivos estáticos con nombres aleatorios 
 Carruseles de 1080×1350: portada con ilustración y láminas de pasos. Colores planos, sin degradados.
 - Ilustraciones en `ilustraciones/`: **Open Doodles** de Pablo Stanley (opendoodles.com), publicadas como dominio público (CC0). Se recolorean con la paleta de MTH. Conviene confirmar la licencia en su sitio antes de vender.
 - Las fuentes de acento (IBM Plex Mono y Caveat Brush) se cargan desde `@fontsource`; instalarlas como dependencia antes de regenerar.
+
+## La actividad del día a pantalla completa
+Cada día se abre como una presentación: portada, mensaje, material (láminas y audios) y **un paso por pantalla**, con el color y el dibujo de ese día (los mismos de las láminas). Está en `src/classroom/Jugador.jsx`.
+- **`temas.json`** guarda el color, el dibujo y la etiqueta de cada día. `supabase/generar-seed.py` lo lleva a la columna `actividades.tema` (migración `20261230000006_tema_actividad.sql`).
+- Colores: `naranja`, `indigo`, `azul` (verde azulado), `amarillo` y `verde`. Los dibujos son los de `src/classroom/doodles/` (Open Doodles, recoloreados al cargar).
+- Un día sin `tema` toma el color y el dibujo por su número, así que un día nuevo nunca sale vacío.
+- Desde el constructor del panel se cambian el color, el dibujo y la etiqueta de cada día, y **Vista previa del día** lo muestra tal como lo ve la persona, sin guardar nada.

@@ -65,3 +65,12 @@ test('avance: al día si hizo todo hasta ayer', () => {
   assert.equal(avance({ dia: 40, duracion: 28, entregas: [] }).hoy, 28)
   assert.equal(avance({ dia: 2, duracion: 28, entregas: [{ completada_en: null }] }).hechas, 0)
 })
+
+test('el aspecto del día (tema) se valida y viaja en la fila', () => {
+  assert.deepEqual(limpiarActividad(base(), 28).fila.tema, {})
+  assert.deepEqual(limpiarActividad(base({ tema: { color: 'indigo', dibujo: 'levitate', momento: ' Al despertar ' } }), 28).fila.tema, { color: 'indigo', dibujo: 'levitate', momento: 'Al despertar' })
+  assert.match(limpiarActividad(base({ tema: { color: 'rosa' } }), 28).error, /color/)
+  assert.match(limpiarActividad(base({ tema: { dibujo: 'constructor' } }), 28).error, /dibujo/)
+  assert.match(limpiarActividad(base({ tema: { momento: 'x'.repeat(41) } }), 28).error, /40/)
+  assert.deepEqual(limpiarActividad(base({ tema: { color: 'toString' } }), 28).error ? 'error' : 'ok', 'error')
+})

@@ -50,7 +50,7 @@ export async function cargarActividad(slug, n, uid) {
   if (!base) return null
   const dia = n === 'hoy' ? base.dia : n
   if (!base.ins || dia < 1 || dia > base.dia) return { ...base, diaPedido: dia, actividad: null, entrega: null }
-  const actividad = dato(await supabase.from('actividades').select('id, dia, titulo, consigna, medios, pasos').eq('reto_id', base.reto.id).eq('dia', dia).maybeSingle())
+  const actividad = dato(await supabase.from('actividades').select('id, dia, titulo, consigna, medios, pasos, tema').eq('reto_id', base.reto.id).eq('dia', dia).maybeSingle())
   const entrega = actividad ? dato(await supabase.from('entregas').select('id, respuestas, completada_en').eq('inscripcion_id', base.ins.id).eq('actividad_id', actividad.id).maybeSingle()) : null
   return { ...base, diaPedido: dia, actividad, entrega }
 }

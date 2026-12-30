@@ -62,6 +62,8 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; }
 
 :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 8px; }
 input:focus-visible { outline: none; }
+/* Los títulos reciben el foco por código (para lectores de pantalla); no son interactivos, así que no llevan contorno. */
+[tabindex="-1"]:focus-visible { outline: none; }
 ::selection { background: var(--color-brand-tint); color: var(--color-zinc-900); }
 ::placeholder { opacity: 1; }
 .tnum { font-variant-numeric: tabular-nums; }
@@ -69,3 +71,6 @@ input:focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Actividad a pantalla completa: el foco se ve sobre cualquier color del día (tinta con un anillo crema). */
+.foco:focus-visible, .foco:has(:focus-visible) { outline: 3px solid #1A1A1A; outline-offset: 3px; box-shadow: 0 0 0 6px #FBF8F2; }

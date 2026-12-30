@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eye, Loader2, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Enlace, navegar } from '../lib/router'
 import { borrarActividad, cargarConstructor, guardarActividad, listarRetosGestion, publicarTodos } from './datos'
 import { TIPOS_MEDIO, TIPOS_PASO, cambiaEstructura, limpiarActividad, moverPaso, pasoNuevo } from './reglas'
 import { Cargando, Etiqueta, campo } from './ui'
+import Jugador, { Mascota } from '../classroom/Jugador'
+import { respuestasIniciales } from '../classroom/reglas'
+import { COLORES, DIBUJOS, NOMBRES_DIBUJO, PALETA, temaDe } from '../classroom/tema'
 
 const lineas = (v) => (v || []).join('\n')
 const deLineas = (t) => t.split('\n')
@@ -39,19 +42,28 @@ function Paso({ paso, i, total, onCambio, onMover, onQuitar }) {
   )
 }
 
+/** El día como lo ve un participante, con respuestas de mentira que no se guardan en ninguna parte. */
+function VistaPrevia({ actividad, reto, onCerrar }) {
+  const [resp, setResp] = useState(() => respuestasIniciales(actividad.pasos))
+  return <Jugador actividad={actividad} reto={reto} resp={resp} onCambio={(i) => (v) => setResp((r) => ({ ...r, [i]: v }))} guardado="" terminada={false} previa onTerminar={onCerrar} onSalir={onCerrar} />
+}
+
 function Editor({ reto, etapas, dia, existente, onGuardado, onBorrado }) {
   const inicial = useMemo(() => existente
-    ? { dia, titulo: existente.titulo, consigna: existente.consigna, estado: existente.estado, medios: structuredClone(existente.medios || []), pasos: structuredClone(existente.pasos || []) }
-    : { dia, titulo: '', consigna: '', estado: 'borrador', medios: [], pasos: [] }, [dia, existente])
+    ? { dia, titulo: existente.titulo, consigna: existente.consigna, estado: existente.estado, medios: structuredClone(existente.medios || []), pasos: structuredClone(existente.pasos || []), tema: { ...(existente.tema || {}) } }
+    : { dia, titulo: '', consigna: '', estado: 'borrador', medios: [], pasos: [], tema: {} }, [dia, existente])
   const [f, setF] = useState(inicial)
   const [guardando, setGuardando] = useState(false)
   const [avisoEstructura, setAvisoEstructura] = useState(false)
   const [confirmarBorrar, setConfirmarBorrar] = useState(false)
   const [nuevoTipo, setNuevoTipo] = useState('hacer')
+  const [vista, setVista] = useState(null)
   useEffect(() => { setF(inicial); setAvisoEstructura(false); setConfirmarBorrar(false) }, [inicial])
 
   const cambiado = JSON.stringify(f) !== JSON.stringify(inicial)
   const setPaso = (i, p) => setF((x) => ({ ...x, pasos: x.pasos.map((q, k) => (k === i ? p : q)) }))
+  const setTema = (k, v) => setF((x) => ({ ...x, tema: { ...x.tema, [k]: v } }))
+  const muestra = useMemo(() => temaDe({ dia, tema: f.tema }), [dia, f.tema])
   const setMedio = (i, k, v) => setF((x) => ({ ...x, medios: x.medios.map((m, j) => (j === i ? { ...m, [k]: v } : m)) }))
 
   async function guardar(forzar = false) {
@@ -61,6 +73,12 @@ function Editor({ reto, etapas, dia, existente, onGuardado, onBorrado }) {
     setGuardando(true)
     try { await guardarActividad(reto, etapas, fila); toast.success(fila.estado === 'publicada' ? `Día ${fila.dia} guardado y publicado.` : `Día ${fila.dia} guardado como borrador.`); setAvisoEstructura(false); await onGuardado() }
     catch (e) { toast.error(e.message) } finally { setGuardando(false) }
+  }
+  // Vista previa: el día tal como lo ve un participante, con lo que hay escrito ahora (aunque no esté guardado). No guarda nada.
+  function previsualizar() {
+    const { fila, error } = limpiarActividad({ ...f, estado: 'borrador' }, reto.duracion_dias)
+    if (error) return toast.error(error)
+    setVista({ ...fila, id: `vista-${dia}` })
   }
   async function borrar() {
     if (!confirmarBorrar) { setConfirmarBorrar(true); return }
@@ -75,6 +93,22 @@ function Editor({ reto, etapas, dia, existente, onGuardado, onBorrado }) {
       </div>
       <Etiqueta texto="Título"><input required value={f.titulo} onChange={(e) => setF({ ...f, titulo: e.target.value })} className={`${campo} mt-1.5`} placeholder="Agradecer lo que llamamos negatividad" /></Etiqueta>
       <Etiqueta texto="Mensaje del día" ayuda="La indicación que lee la persona antes de empezar."><textarea rows={4} value={f.consigna} onChange={(e) => setF({ ...f, consigna: e.target.value })} className={`${campo} mt-1.5`} /></Etiqueta>
+
+      <section aria-label="Aspecto del día" className="space-y-4">
+        <div>
+          <h3 className="text-lg font-medium">Aspecto del día</h3>
+          <p className="mt-1 text-[14px] text-zinc-500">El color y el dibujo con los que la persona ve este día a pantalla completa. Si lo dejas vacío, se usa uno según el número del día.</p>
+        </div>
+        <div className="grid items-start gap-4 sm:grid-cols-[1fr_1fr_8rem]">
+          <div className="space-y-4">
+            <Etiqueta texto="Color"><select value={f.tema?.color || ''} onChange={(e) => setTema('color', e.target.value)} className={`${campo} mt-1.5`}><option value="">Automático</option>{COLORES.map((c) => <option key={c} value={c}>{PALETA[c].nombre}</option>)}</select></Etiqueta>
+            <Etiqueta texto="Etiqueta" ayuda="Una frase corta sobre el título, como «Al despertar»."><input maxLength={40} value={f.tema?.momento || ''} onChange={(e) => setTema('momento', e.target.value)} className={`${campo} mt-1.5`} placeholder="Al despertar" /></Etiqueta>
+          </div>
+          <Etiqueta texto="Dibujo"><select value={f.tema?.dibujo || ''} onChange={(e) => setTema('dibujo', e.target.value)} className={`${campo} mt-1.5`}><option value="">Automático</option>{NOMBRES_DIBUJO.map((d) => <option key={d} value={d}>{DIBUJOS[d]}</option>)}</select></Etiqueta>
+          <div className="hidden sm:block" aria-hidden><div className="rounded-3xl p-2" style={{ background: PALETA[muestra.color].bg }}><Mascota tema={muestra} /></div></div>
+        </div>
+        <button type="button" onClick={previsualizar} className="btn-suave"><Eye className="size-4" aria-hidden />Vista previa del día</button>
+      </section>
 
       <section aria-label="Medios">
         <div className="flex items-center justify-between"><h3 className="text-lg font-medium">Imágenes, audios y archivos</h3>
@@ -108,6 +142,8 @@ function Editor({ reto, etapas, dia, existente, onGuardado, onBorrado }) {
         <input type="checkbox" checked={f.estado === 'publicada'} onChange={(e) => setF({ ...f, estado: e.target.checked ? 'publicada' : 'borrador' })} className="size-5 accent-brand-deep" />
         Publicado <span className="text-[14px] text-zinc-500">(los participantes lo ven cuando les toca ese día)</span>
       </label>
+
+      {vista && <VistaPrevia actividad={vista} reto={reto} onCerrar={() => setVista(null)} />}
 
       {avisoEstructura && (
         <p role="alert" className="rounded-2xl bg-[#F3E5C2] p-4 text-[15px] text-zinc-800">Cambiaste el orden, el tipo o el título de algún paso, y este día ya tiene respuestas. Las respuestas se guardan por posición, así que podrían quedar en el paso equivocado. ¿Guardar de todos modos?
@@ -186,7 +222,7 @@ export default function Constructor({ slug }) {
           ? <Editor key={dia} reto={reto} etapas={etapas} dia={dia} existente={porDia.get(dia)} onGuardado={cargar} onBorrado={async () => { await cargar() }} />
           : <p className="tarjeta-sm p-6 text-[16px] text-zinc-600">Elige un día del calendario para ver o editar su actividad.</p>}
       </div>
-      <p className="mt-6 text-[14px] text-zinc-500">Para ver el día como lo ve un participante, <Enlace href={`/retos/${reto.slug}`} className="underline underline-offset-4">abre el reto</Enlace> con una cuenta inscrita.</p>
+      <p className="mt-6 text-[14px] text-zinc-500">Con «Vista previa del día» ves lo que escribiste, sin guardarlo. Para ver el reto completo como participante, <Enlace href={`/retos/${reto.slug}`} className="underline underline-offset-4">abre el reto</Enlace> con una cuenta inscrita.</p>
     </div>
   )
 }
