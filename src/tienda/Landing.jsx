@@ -30,7 +30,7 @@ const BENEFICIOS = [
 const PREGUNTAS = [
   ['¿Necesito instalar algo?', 'No. Se abre en el navegador, y si quieres puedes añadirla a la pantalla de inicio del teléfono para entrar con un toque.'],
   ['¿Cuándo se abre cada día?', 'Cada actividad se abre a las 00:00 (hora de Caracas) del día que te toca. Empiezas tu propio día 1 el día que te inscribes.'],
-  ['¿Cómo pago?', 'Haces el pago con los datos que verás en la página del producto, escribes la referencia y nosotros lo revisamos. Al aprobarlo, entras al reto.'],
+  ['¿Cómo pago?', 'Haces el pago con los datos que verás en la página del reto, escribes la referencia y nosotros lo revisamos. Al aprobarlo, entras al reto.'],
   ['¿Puedo hacerlo desde el teléfono?', 'Sí. Está pensado para teléfono y computadora por igual.'],
 ]
 
@@ -74,7 +74,7 @@ export default function Landing() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    document.title = 'Centro MTH · Retos y cursos de Medición y Talento Humano'
+    document.title = 'Centro MTH · Retos y ejercicios de Medición y Talento Humano'
     if (!configurado) return
     listarProductos().then((p) => { setProductos(p); writeLocal('mth:catalogo', p) }).catch((e) => setError(e.message))
   }, [])
@@ -87,7 +87,7 @@ export default function Landing() {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-8 sm:pt-4">
         <Enlace href="/" aria-label="MTH · Centro MTH"><img src="/logo-mth.png" alt="MTH · Medición y Talento Humano" width="108" height="60" className="-ml-1.5 h-[56px] w-auto" /></Enlace>
         <nav className="hidden items-center gap-8 text-[14.5px] text-zinc-600 md:flex" aria-label="Secciones">
-          <a href="#productos" onClick={ir('productos')} className="hover:text-zinc-900">Retos y cursos</a>
+          <a href="#productos" onClick={ir('productos')} className="hover:text-zinc-900">Catálogo</a>
           <a href="#como" onClick={ir('como')} className="hover:text-zinc-900">Cómo funciona</a>
           <a href="#preguntas" onClick={ir('preguntas')} className="hover:text-zinc-900">Preguntas</a>
           <a href={SITIO_MTH} target="_blank" rel="noopener noreferrer" className="hover:text-zinc-900">Sobre MTH</a>
@@ -99,7 +99,7 @@ export default function Landing() {
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-8 sm:px-8 sm:pb-24 sm:pt-12 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}>
             <h1 className="text-balance text-[clamp(2.6rem,8.6vw,4.9rem)] font-medium leading-[1.02] tracking-[-0.03em]">Aprende practicando, <em className="not-italic text-brand">un día a la vez.</em></h1>
-            <p className="mt-5 max-w-[28em] text-[17px] leading-relaxed text-zinc-600 text-pretty">Retos y cursos de Medición y Talento Humano con una actividad guiada cada día. Entras, la haces y sigues con tu vida.</p>
+            <p className="mt-5 max-w-[28em] text-[17px] leading-relaxed text-zinc-600 text-pretty">Retos y ejercicios de Medición y Talento Humano con una actividad guiada cada día. Entras, la haces y sigues con tu vida.</p>
             <div className="mt-7 flex flex-wrap gap-2.5">
               <a href="#productos" onClick={ir('productos')} className="btn-primario">Ver los retos <ArrowRight className="size-4" aria-hidden /></a>
               <a href="#como" onClick={ir('como')} className="btn-borde">Cómo funciona</a>
@@ -145,12 +145,12 @@ export default function Landing() {
         </section>
 
         <section id="productos" className="mx-auto max-w-6xl scroll-mt-4 px-5 pt-16 sm:px-8 sm:pt-24" aria-labelledby="catalogo">
-          <h2 id="catalogo" className="text-[clamp(1.9rem,4.6vw,2.9rem)] font-medium leading-[1.05] tracking-[-0.025em]">Retos y cursos</h2>
-          <p className="mt-3 max-w-[34em] leading-relaxed text-zinc-600">Cada uno tiene su página con el temario, lo que incluye y el precio.</p>
+          <h2 id="catalogo" className="text-[clamp(1.9rem,4.6vw,2.9rem)] font-medium leading-[1.05] tracking-[-0.025em]">Catálogo de retos y ejercicios</h2>
+          <p className="mt-3 max-w-[34em] leading-relaxed text-zinc-600">Cada uno tiene su página con lo que incluye, cuánto dura y el precio.</p>
           {!configurado && <p role="alert" className="mt-8 text-sm text-brand-deep">Falta configurar el sitio (Supabase). Avisa al administrador.</p>}
           {error && !productos && <p role="alert" className="mt-8 text-sm text-brand-deep">No se pudo cargar el catálogo: {error}</p>}
           {!productos && configurado && !error && <p className="mt-8 text-sm text-zinc-500">Cargando…</p>}
-          {productos?.length === 0 && <p className="mt-8 text-zinc-600">Estamos preparando los próximos retos. Vuelve pronto.</p>}
+          {productos?.length === 0 && <p className="mt-8 text-zinc-600">Estamos preparando los próximos retos y ejercicios. Vuelve pronto.</p>}
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {productos?.map((p) => <TarjetaProducto key={p.id} producto={p} />)}
           </div>

@@ -79,7 +79,7 @@ export default function Producto({ slug, session }) {
 
   let accion
   if (inscripcion) {
-    accion = <p className="text-[15px] text-zinc-600">Ya tienes este producto.</p>
+    accion = <p className="text-[15px] text-zinc-600">Ya lo tienes.</p>
   } else if (!session) {
     accion = <button onClick={entrar} className="btn-primario w-full">{gratis ? 'Entrar para unirme' : 'Entrar para comprar'} <ArrowRight className="size-4" aria-hidden /></button>
   } else if (gratis) {
@@ -99,7 +99,7 @@ export default function Producto({ slug, session }) {
 
   return (
     <article>
-      <Enlace href={session ? '/' : '/#productos'} className="btn-press inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900"><ArrowLeft className="size-4" aria-hidden />{session ? 'Inicio' : 'Productos'}</Enlace>
+      <Enlace href={session ? '/' : '/#productos'} className="btn-press inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900"><ArrowLeft className="size-4" aria-hidden />{session ? 'Inicio' : 'Catálogo'}</Enlace>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-14">
         <div>
@@ -130,7 +130,7 @@ export default function Producto({ slug, session }) {
           )}
         </div>
 
-        <aside className="lg:sticky lg:top-6 lg:self-start" aria-label="Acceso al producto">
+        <aside className="lg:sticky lg:top-6 lg:self-start" aria-label="Acceso">
           <div className="tarjeta p-6 sm:p-7">
             <p className="tnum text-5xl font-semibold tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>{precio(p.precio_centavos, p.moneda)}</p>
             {!gratis && <p className="mt-1 text-sm text-zinc-500">Pago único · {p.moneda}</p>}

@@ -65,7 +65,7 @@ export default function App() {
     vista = m ? <MarcoPublico><Producto slug={m[1]} session={null} /></MarcoPublico>
       : ruta === '/' ? <Landing />
       : <Acceso />
-  } else if (ruta.startsWith('/gestion/productos')) {
+  } else if (ruta.startsWith('/gestion/retos')) {
     vista = <Shell session={session} onLogout={logout} ancho="max-w-5xl">{session.rol === 'admin' ? <Productos /> : <p className="text-sm text-zinc-600">Esta sección es solo para administradores.</p>}</Shell>
   } else if (ruta.startsWith('/gestion/pedidos')) {
     vista = <Shell session={session} onLogout={logout} ancho="max-w-4xl">{session.rol === 'admin' ? <Pedidos /> : <p className="text-sm text-zinc-600">Esta sección es solo para administradores.</p>}</Shell>

@@ -22,7 +22,7 @@ const slugDe = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 /** Convierte el formulario en la fila de la base. Devuelve { error } si algo no es válido. */
 export function aFila(f, creando) {
   const titulo = f.titulo.trim()
-  if (!titulo) return { error: 'Escribe el nombre del producto.' }
+  if (!titulo) return { error: 'Escribe el nombre del reto.' }
   const slug = f.slug.trim()
   if (creando && !/^[a-z0-9-]{3,60}$/.test(slug)) return { error: 'La dirección usa solo letras minúsculas, números y guiones (3 a 60 caracteres).' }
   const p = f.precio.trim() === '' ? 0 : Number(f.precio.replace(',', '.'))
@@ -66,13 +66,13 @@ function Formulario({ inicial, retos, creando, onGuardado, onCancelar }) {
     const { fila, error } = aFila(f, creando)
     if (error) return toast.error(error)
     setGuardando(true)
-    try { await guardarProducto(creando ? null : inicial.id, fila); toast.success('Producto guardado.'); onGuardado() }
+    try { await guardarProducto(creando ? null : inicial.id, fila); toast.success('Reto guardado.'); onGuardado() }
     catch (err) { toast.error(err.message) }
     finally { setGuardando(false) }
   }
 
   return (
-    <form onSubmit={enviar} className="tarjeta mt-6 space-y-5 p-5 sm:p-8" aria-label={creando ? 'Nuevo producto' : `Editar ${inicial.titulo}`}>
+    <form onSubmit={enviar} className="tarjeta mt-6 space-y-5 p-5 sm:p-8" aria-label={creando ? 'Nuevo reto' : `Editar ${inicial.titulo}`}>
       <Etiqueta texto="Nombre"><input required value={f.titulo} onChange={cambiaTitulo} className={`${campo} mt-1.5`} placeholder="Reto de la Gratitud 2026" /></Etiqueta>
       {creando && (
         <Etiqueta texto="Dirección en el sitio" ayuda={`Quedará en /p/${f.slug || '…'}. No se puede cambiar después.`}>
@@ -92,7 +92,7 @@ function Formulario({ inicial, retos, creando, onGuardado, onCancelar }) {
       <Etiqueta texto="Cómo se paga" ayuda="Lo ve quien inicia sesión y va a comprar: cuenta, referencia, método. Solo hace falta si cobras.">
         <textarea value={f.instrucciones_pago} onChange={set('instrucciones_pago')} rows={3} className={`${campo} mt-1.5`} />
       </Etiqueta>
-      <Etiqueta texto="Reto que se desbloquea al comprar" ayuda="Al aprobar el pago, la persona entra a este reto.">
+      <Etiqueta texto="Contenido que se abre al comprar" ayuda="Al aprobar el pago, la persona entra a este contenido (las actividades de cada día).">
         <select value={f.reto_id} onChange={set('reto_id')} className={`${campo} mt-1.5`}>
           <option value="">Ninguno</option>
           {retos.map((r) => <option key={r.id} value={r.id}>{r.titulo}</option>)}
@@ -107,7 +107,7 @@ function Formulario({ inicial, retos, creando, onGuardado, onCancelar }) {
       <Etiqueta texto="Foto de portada (dirección de la imagen)" ayuda="Opcional. Sin foto se usa el color."><input value={f.portada_url} onChange={set('portada_url')} className={`${campo} mt-1.5`} placeholder="https://…" /></Etiqueta>
 
       <div className="flex flex-wrap gap-x-8 gap-y-3">
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[16px]"><input type="checkbox" checked={f.publicado} onChange={set('publicado')} className="size-5 accent-brand-deep" />Publicado en la landing</label>
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[16px]"><input type="checkbox" checked={f.publicado} onChange={set('publicado')} className="size-5 accent-brand-deep" />Publicado en el catálogo</label>
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[16px]"><input type="checkbox" checked={f.destacado} onChange={set('destacado')} className="size-5 accent-brand-deep" />Destacado</label>
       </div>
 
@@ -119,7 +119,7 @@ function Formulario({ inicial, retos, creando, onGuardado, onCancelar }) {
   )
 }
 
-/** Productos de MTH: qué se vende, a qué precio, por cuánto tiempo y qué reto desbloquea. */
+/** Retos y ejercicios de MTH (el catálogo): qué se vende, a qué precio, por cuánto tiempo y qué reto desbloquea. */
 export default function Productos() {
   const [lista, setLista] = useState(null)
   const [retos, setRetos] = useState([])
@@ -138,10 +138,10 @@ export default function Productos() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-medium sm:text-5xl">Productos</h1>
-          <p className="mt-2 max-w-prose text-[17px] text-zinc-600">Lo que MTH vende o regala. Los publicados aparecen en la landing.</p>
+          <h1 className="text-4xl font-medium sm:text-5xl">Retos</h1>
+          <p className="mt-2 max-w-prose text-[17px] text-zinc-600">Los retos y ejercicios de MTH, a la venta o gratis. Los publicados aparecen en el catálogo de la landing.</p>
         </div>
-        {!editando && lista && <button onClick={() => setEditando('nuevo')} className="btn-primario"><Plus className="size-4" aria-hidden />Nuevo producto</button>}
+        {!editando && lista && <button onClick={() => setEditando('nuevo')} className="btn-primario"><Plus className="size-4" aria-hidden />Nuevo reto</button>}
       </div>
 
       {error && <p role="alert" className="mt-6 text-sm text-brand-deep">{/permission|row-level/i.test(error) ? 'Esta sección es solo para administradores.' : `No se pudo cargar: ${error}`}</p>}
@@ -152,7 +152,7 @@ export default function Productos() {
 
       {lista && !editando && (
         lista.length === 0
-          ? <p className="tarjeta-sm mt-8 p-6 text-[16px] text-zinc-600">Aún no hay productos. Crea el primero con “Nuevo producto”.</p>
+          ? <p className="tarjeta-sm mt-8 p-6 text-[16px] text-zinc-600">Aún no hay retos. Crea el primero con “Nuevo reto”.</p>
           : (
             <ul className="mt-8 space-y-3">
               {lista.map((p) => (
